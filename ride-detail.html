@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل الرحلة | توصيلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; padding: 2rem 0 3rem; }
+    .detail-card { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem; }
+    .route-display { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; flex-wrap: wrap; }
+    .route-point { display: flex; flex-direction: column; flex: 1; min-width: 120px; }
+    .route-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .route-city { font-size: 1.2rem; font-weight: 700; }
+    .route-divider { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-size: 1.4rem; }
+    .route-divider-ic .icon-svg { width: 1.35rem; height: 1.35rem; }
+    .detail-back-ic .icon-svg { width: 1rem; height: 1rem; }
+    .route-divider small { font-size: 0.7rem; writing-mode: vertical-rl; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+    .detail-item { background: var(--bg); border-radius: var(--radius-sm); padding: 0.75rem; }
+    .detail-item-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .detail-item-val { font-weight: 700; font-size: 0.9rem; }
+    .creator-card { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); }
+    .creator-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), #3B82F6); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; color: white; }
+    .passenger-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .passenger-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; background: var(--bg); border-radius: var(--radius-sm); font-size: 0.875rem; }
+    .action-buttons { display: flex; flex-direction: column; gap: 0.75rem; }
+    .seats-visual { display: flex; gap: 6px; flex-wrap: wrap; margin: 0.75rem 0; }
+    .seat-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .seat-icon .icon-svg { width: 1.1rem; height: 1.1rem; opacity: 0.85; }
+    .seat-icon.taken { background: rgba(37,99,235,0.1); }
+    .seat-icon.available { background: var(--bg); border: 2px dashed var(--border); }
+    .status-banner { border-radius: var(--radius); padding: 0.75rem 1.25rem; margin-bottom: 1rem; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+    .status-open { background: rgba(34,197,94,0.1); color: var(--accent-dark); }
+    .status-accepted { background: rgba(37,99,235,0.1); color: var(--secondary); }
+    .status-in_progress { background: rgba(245,158,11,0.1); color: #D97706; }
+    .status-completed { background: rgba(34,197,94,0.1); color: var(--accent-dark); }
+    .status-cancelled { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .driver-info { background: rgba(37,99,235,0.04); border: 1px solid rgba(37,99,235,0.15); border-radius: var(--radius); padding: 1rem; margin-top: 0.75rem; }
+    @media (max-width: 768px) { .detail-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+        <a href="create-ride.html">إنشاء رحلة</a>
+        <a href="profile.html">حسابي</a>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-notif-btn" onclick="location.href='notifications.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <a href="login.html" class="btn btn-primary btn-sm" id="loginNavBtn">تسجيل الدخول</a>
+        <button class="btn btn-ghost btn-sm" id="logoutNavBtn" style="display:none" onclick="handleLogout()">خروج</button>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav"></div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <div class="container">
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <a href="rides.html" class="detail-back-link" style="display:inline-flex;align-items:center;gap:0.35rem;color:rgba(255,255,255,0.7);font-size:.875rem;"><span class="detail-back-ic" aria-hidden="true"></span> الرحلات</a>
+          <h1 style="font-size:1.5rem;">تفاصيل الرحلة</h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="loadingWrap" style="text-align:center;padding:4rem;">
+        <div class="detail-loading-ic" style="display:flex;justify-content:center;margin-bottom:1rem;color:var(--secondary);"></div>
+        <p>جاري التحميل...</p>
+      </div>
+
+      <div class="detail-layout" id="detailLayout" style="display:none;">
+        <!-- Main -->
+        <div>
+          <!-- Status Banner -->
+          <div id="statusBanner" class="status-banner"></div>
+
+          <!-- Route Card -->
+          <div class="detail-card">
+            <h3 style="margin-bottom:0;">مسار الرحلة</h3>
+            <div class="route-display">
+              <div class="route-point">
+                <span class="route-label">نقطة الانطلاق</span>
+                <span class="route-city" id="rideFrom">—</span>
+              </div>
+              <div class="route-divider route-divider-ic" aria-hidden="true"></div>
+              <div class="route-point">
+                <span class="route-label">الوجهة</span>
+                <span class="route-city" id="rideTo">—</span>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-item"><div class="detail-item-label">التاريخ</div><div class="detail-item-val" id="rideDate">—</div></div>
+              <div class="detail-item"><div class="detail-item-label">الوقت</div><div class="detail-item-val" id="rideTime">—</div></div>
+              <div class="detail-item"><div class="detail-item-label">السعر</div><div class="detail-item-val" id="ridePrice">—</div></div>
+              <div class="detail-item"><div class="detail-item-label">نوع الرحلة</div><div class="detail-item-val" id="rideGender">—</div></div>
+              <div class="detail-item"><div class="detail-item-label">التدخين</div><div class="detail-item-val" id="rideSmoking">—</div></div>
+            </div>
+            <div id="rideNotes" style="display:none;background:var(--bg);border-radius:var(--radius-sm);padding:.75rem;margin-top:.5rem;font-size:.875rem;color:var(--text-secondary);"></div>
+          </div>
+
+          <!-- Seats Card -->
+          <div class="detail-card">
+            <h3>المقاعد</h3>
+            <div class="seats-visual" id="seatsVisual"></div>
+            <p style="font-size:.875rem;color:var(--text-secondary);" id="seatsText">—</p>
+          </div>
+
+          <!-- Driver Info (shown when accepted) -->
+          <div class="detail-card" id="driverCard" style="display:none;">
+            <h3>السائق</h3>
+            <div class="driver-info">
+              <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--secondary),#3B82F6);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:white;font-weight:700;" id="driverAvatar"></div>
+                <div>
+                  <div style="font-weight:700;" id="driverName">—</div>
+                  <div style="font-size:.825rem;color:var(--text-muted);" id="driverCar"></div>
+                </div>
+                <a id="driverPhone" href="#" class="btn btn-accent btn-sm" style="margin-right:auto;display:inline-flex;align-items:center;gap:0.35rem;"><span class="driver-phone-ic"></span>اتصال</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <!-- Creator -->
+          <div class="creator-card" style="margin-bottom:1rem;">
+            <h4 style="font-size:.875rem;color:var(--text-muted);margin-bottom:.75rem;">صاحب الرحلة</h4>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div class="creator-avatar" id="creatorAvatar">—</div>
+              <div>
+                <div style="font-weight:700;" id="creatorName">—</div>
+                <a id="creatorPhone" href="#" class="btn btn-sm creator-phone-btn" style="margin-top:.3rem;font-size:.75rem;padding:.25rem .6rem;background:rgba(37,99,235,.08);color:var(--secondary);display:inline-flex;align-items:center;gap:0.3rem;">اتصال</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Card -->
+          <div class="creator-card">
+            <h4 style="font-size:.875rem;color:var(--text-muted);margin-bottom:.75rem;">الإجراءات</h4>
+            <div class="action-buttons" id="actionButtons">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { observeAuth, getUserData, logout } from './auth.js';
+    import { getRide, joinRide, leaveRide, acceptRide, startRide, completeRide, cancelRide, listenToRide, getStatusLabel } from './rides.js';
+    import { listenToUnreadCount } from './notifications.js';
+    import { formatDate, formatTime, genderLabel, smokingLabel, priceFormat } from './helpers.js';
+    import { showToast } from './toast.js';
+    import { icons } from './icons.js';
+    import { mountMobileNav, setMobileAccountLink } from './nav-init.js';
+
+    const ic = (name) => icons[name] || '';
+    mountMobileNav('standard');
+    document.querySelector('.detail-loading-ic').innerHTML = ic('loader');
+    document.querySelector('.driver-phone-ic').innerHTML = ic('phone');
+    document.querySelector('.detail-back-ic').innerHTML = ic('arrowRight');
+    document.querySelector('.route-divider-ic').innerHTML = ic('arrowLeft');
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('hamburger').classList.toggle('open');
+      document.getElementById('mobileNav').classList.toggle('open');
+    });
+    window.handleLogout = logout;
+
+    const rideId = new URLSearchParams(window.location.search).get('id');
+    if (!rideId) { window.location.href = 'rides.html'; }
+
+    let currentUser = null;
+    let currentUserData = null;
+    let latestRide = null;
+
+    observeAuth(async (user) => {
+      if (user) {
+        document.getElementById('loginNavBtn').style.display = 'none';
+        document.getElementById('logoutNavBtn').style.display = 'flex';
+        setMobileAccountLink(true);
+        currentUser = user;
+        currentUserData = await getUserData(user.uid);
+        listenToUnreadCount(user.uid, () => {});
+      } else {
+        document.getElementById('loginNavBtn').style.display = 'flex';
+        document.getElementById('logoutNavBtn').style.display = 'none';
+        setMobileAccountLink(false);
+        currentUser = null;
+        currentUserData = null;
+      }
+      if (latestRide) renderActions(latestRide);
+    });
+
+    function renderActions(ride) {
+      const btn = document.getElementById('actionButtons');
+      if (!currentUser) {
+        const ret = encodeURIComponent(`ride-detail.html?id=${rideId}`);
+        btn.innerHTML = `<a href="login.html?redirect=${ret}" class="btn btn-primary" style="width:100%;justify-content:center;">تسجيل الدخول للانضمام</a>`;
+        return;
+      }
+      const uid = currentUser.uid;
+      const isCreator = ride.createdBy === uid;
+      const isDriver = ride.driverId === uid;
+      const isPassenger = ride.passengers?.includes(uid);
+
+      let html = '';
+
+      if (ride.status === 'open') {
+        if (isCreator) {
+          html += `<button type="button" class="btn btn-danger" style="width:100%;justify-content:center;" onclick="doCancel()">إلغاء الرحلة</button>`;
+        } else if (isPassenger) {
+          html += `<button type="button" class="btn btn-outline" style="width:100%;justify-content:center;" onclick="doLeave()">مغادرة الرحلة</button>`;
+        } else if (currentUserData?.role === 'driver') {
+          html += `<button type="button" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doAccept()">قبول الرحلة</button>`;
+        } else {
+          const seatsLeft = ride.maxSeats - ride.currentSeats;
+          if (seatsLeft > 0) {
+            html += `<button type="button" class="btn btn-accent" style="width:100%;justify-content:center;" onclick="doJoin()">انضم للرحلة</button>`;
+          } else {
+            html += `<div style="text-align:center;padding:.75rem;color:var(--text-muted);font-size:.875rem;">الرحلة ممتلئة</div>`;
+          }
+        }
+      }
+
+      if (ride.status === 'accepted' && isDriver) {
+        html += `<button type="button" class="btn btn-accent" style="width:100%;justify-content:center;" onclick="doStart()">بدء الرحلة</button>`;
+        html += `<button type="button" class="btn btn-danger" style="width:100%;justify-content:center;" onclick="doCancel()">إلغاء</button>`;
+      }
+
+      if (ride.status === 'in_progress' && isDriver) {
+        html += `<button type="button" class="btn btn-accent" style="width:100%;justify-content:center;" onclick="doComplete()">إنهاء الرحلة</button>`;
+      }
+
+      if (!html) html = `<div style="text-align:center;color:var(--text-muted);font-size:.875rem;padding:.5rem;">لا توجد إجراءات متاحة</div>`;
+      btn.innerHTML = html;
+    }
+
+    function renderRide(ride) {
+      latestRide = ride;
+      document.getElementById('loadingWrap').style.display = 'none';
+      document.getElementById('detailLayout').style.display = 'grid';
+
+      const sl = getStatusLabel(ride.status);
+      const statusBanner = document.getElementById('statusBanner');
+      statusBanner.className = `status-banner status-${ride.status}`;
+      statusBanner.innerHTML = `${ic('circleDot')}<span>الرحلة ${sl.text}</span>`;
+
+      document.getElementById('rideFrom').textContent = ride.from;
+      document.getElementById('rideTo').textContent = ride.to;
+      document.getElementById('rideDate').textContent = formatDate(ride.date);
+      document.getElementById('rideTime').textContent = formatTime(ride.time);
+      document.getElementById('ridePrice').textContent = priceFormat(ride.pricePerSeat) + ' / شخص';
+      document.getElementById('rideGender').textContent = genderLabel(ride.genderType);
+      document.getElementById('rideSmoking').textContent = smokingLabel(ride.smoking);
+
+      const notesEl = document.getElementById('rideNotes');
+      if (ride.notes) {
+        notesEl.style.display = 'block';
+        notesEl.textContent = ride.notes;
+      } else {
+        notesEl.style.display = 'none';
+        notesEl.textContent = '';
+      }
+
+      // Seats
+      const seatsVisual = document.getElementById('seatsVisual');
+      seatsVisual.innerHTML = Array.from({ length: ride.maxSeats }, (_, i) =>
+        `<div class="seat-icon ${i < ride.currentSeats ? 'taken' : 'available'}">${i < ride.currentSeats ? ic('user') : ic('seat')}</div>`
+      ).join('');
+      document.getElementById('seatsText').textContent = `${ride.currentSeats} من ${ride.maxSeats} مقعد مشغول • ${ride.maxSeats - ride.currentSeats} متبقي`;
+
+      // Creator
+      const initial = ride.creatorName ? ride.creatorName.charAt(0) : '?';
+      document.getElementById('creatorAvatar').textContent = initial;
+      document.getElementById('creatorName').textContent = ride.creatorName || '—';
+      const cPhone = document.getElementById('creatorPhone');
+      if (ride.creatorPhone) {
+        cPhone.style.display = 'inline-flex';
+        cPhone.href = `tel:${ride.creatorPhone.replace(/\s/g, '')}`;
+        cPhone.innerHTML = `${ic('phone')}<span>${ride.creatorPhone}</span>`;
+      } else {
+        cPhone.style.display = 'none';
+        cPhone.removeAttribute('href');
+      }
+
+      // Driver info
+      if (ride.driverId && ride.driverName) {
+        document.getElementById('driverCard').style.display = 'block';
+        document.getElementById('driverAvatar').textContent = ride.driverName.charAt(0);
+        document.getElementById('driverName').textContent = ride.driverName;
+        document.getElementById('driverCar').textContent = ride.carName || '';
+        const dp = document.getElementById('driverPhone');
+        if (ride.driverPhone) {
+          dp.style.display = 'inline-flex';
+          dp.href = `tel:${ride.driverPhone.replace(/\s/g, '')}`;
+          dp.innerHTML = `${ic('phone')}<span>${ride.driverPhone}</span>`;
+        } else {
+          dp.style.display = 'none';
+          dp.removeAttribute('href');
+        }
+      } else {
+        document.getElementById('driverCard').style.display = 'none';
+      }
+
+      renderActions(ride);
+    }
+
+    // Live updates
+    listenToRide(rideId, renderRide);
+
+    // Actions
+    window.doJoin = async function() {
+      if (!currentUser) {
+        location.href = 'login.html?redirect=' + encodeURIComponent(`ride-detail.html?id=${rideId}`);
+        return;
+      }
+      const result = await joinRide(rideId, currentUser.uid);
+      if (!result.success) {
+        const msgs = { full: 'الرحلة ممتلئة', already_joined: 'أنت بالفعل في هذه الرحلة', not_open: 'الرحلة غير مفتوحة', not_found: 'الرحلة غير موجودة' };
+        showToast(msgs[result.error] || 'حدث خطأ', 'error');
+      }
+    };
+    window.doLeave = async function() {
+      if (confirm('هل تريد مغادرة هذه الرحلة؟')) await leaveRide(rideId, currentUser.uid);
+    };
+    window.doAccept = async function() {
+      if (!currentUserData) return;
+      await acceptRide(rideId, { uid: currentUser.uid, name: currentUserData.name, phone: currentUserData.phone, carName: currentUserData.carName || '' });
+    };
+    window.doStart = async function() { await startRide(rideId); };
+    window.doComplete = async function() {
+      if (confirm('هل أنت متأكد من إنهاء الرحلة؟')) await completeRide(rideId);
+    };
+    window.doCancel = async function() {
+      if (confirm('هل تريد إلغاء الرحلة؟')) await cancelRide(rideId, currentUser.uid);
+    };
+  </script>
+</body>
+</html>

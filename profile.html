@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابي | توصيلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .profile-layout { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start; padding: 2rem 0 3rem; }
+    .profile-card { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm); position: sticky; top: calc(var(--nav-h) + 1rem); }
+    .avatar-wrap { text-align: center; margin-bottom: 1.5rem; }
+    .avatar {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), #3B82F6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 0.75rem;
+      border: 3px solid rgba(37,99,235,0.2);
+      color: white; font-weight: 700;
+    }
+    .user-name { font-size: 1.2rem; font-weight: 700; }
+    .user-role { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .rating-display { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.5rem; }
+    .stars { color: #F59E0B; font-size: 1rem; }
+    .rating-num { font-weight: 700; font-size: 0.9rem; }
+    .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.25rem 0; }
+    .pstat { background: var(--bg); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center; }
+    .pstat-num { font-size: 1.4rem; font-weight: 800; color: var(--secondary); }
+    .pstat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem; }
+    .profile-info-list { border-top: 1px solid var(--border); padding-top: 1rem; }
+    .pinfo-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; font-size: 0.875rem; }
+    .pinfo-icon { width: 28px; color: var(--text-muted); text-align: center; display: inline-flex; align-items: center; justify-content: center; }
+    .pinfo-icon .icon-svg { width: 1rem; height: 1rem; }
+    .pinfo-val { color: var(--text-secondary); word-break: break-all; }
+    .tab-nav { display: flex; gap: 0.25rem; background: var(--bg); border-radius: var(--radius-sm); padding: 4px; border: 1px solid var(--border); margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 80px; padding: 0.5rem; border: none; background: none; border-radius: 6px; font-family: var(--font); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all var(--transition); color: var(--text-muted); }
+    .tab-btn.active { background: white; color: var(--secondary); box-shadow: var(--shadow-sm); font-weight: 700; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .edit-form-card { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm); }
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    .form-group.compact { margin-bottom: 0; }
+    .save-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+    .save-note { font-size: 0.78rem; color: var(--text-muted); }
+    .badge-role { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .badge-passenger { background: rgba(37,99,235,0.1); color: var(--secondary); }
+    .badge-driver { background: rgba(34,197,94,0.1); color: var(--accent-dark); }
+    .badge-admin { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .driver-extras { background: rgba(37,99,235,0.04); border: 1px dashed var(--secondary); border-radius: var(--radius); padding: 1rem; margin-top: 1rem; }
+    .security-section { background: rgba(239,68,68,0.03); border: 1px solid rgba(239,68,68,0.12); border-radius: var(--radius); padding: 1.25rem; margin-top: 1rem; }
+    .security-section h4 { font-size: 0.875rem; color: var(--danger); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem; }
+    .national-id-masked { font-family: monospace; letter-spacing: 0.1em; direction: ltr; }
+    @media (max-width: 900px) { .edit-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .profile-layout { grid-template-columns: 1fr; } .profile-card { position: static; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+        <a href="create-ride.html">إنشاء رحلة</a>
+        <a href="profile.html" class="active">حسابي</a>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-notif-btn" onclick="location.href='notifications.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="handleLogout()">خروج</button>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav"></div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <div class="container">
+        <h1 class="page-h-with-icon"><span class="page-h-ic" aria-hidden="true"></span> حسابي</h1>
+        <p>إدارة بياناتك ومتابعة رحلاتك</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="loadingProfile" style="text-align:center;padding:4rem;">
+        <div class="profile-loading-ic" style="display:flex;justify-content:center;margin-bottom:1rem;color:var(--secondary);"></div>
+        <p>جاري تحميل البيانات...</p>
+      </div>
+
+      <div class="profile-layout" id="profileLayout" style="display:none;">
+        <!-- Sidebar -->
+        <div class="profile-card">
+          <div class="avatar-wrap">
+            <div class="avatar" id="avatarEl">؟</div>
+            <div class="user-name" id="userName">—</div>
+            <div class="user-role" id="userRoleBadge"></div>
+            <div class="rating-display">
+              <span class="stars" id="starsEl">★★★★★</span>
+              <span class="rating-num" id="ratingNum">5.0</span>
+            </div>
+          </div>
+
+          <div class="profile-stats">
+            <div class="pstat">
+              <div class="pstat-num" id="ridesCount">0</div>
+              <div class="pstat-label">رحلة</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-num" id="completedCount">0</div>
+              <div class="pstat-label">منتهية</div>
+            </div>
+          </div>
+
+          <div class="profile-info-list">
+            <div class="pinfo-item">
+              <span class="pinfo-icon pinfo-svg" data-pinfo="phone"></span>
+              <span class="pinfo-val" id="userPhone">—</span>
+            </div>
+            <div class="pinfo-item">
+              <span class="pinfo-icon pinfo-svg" data-pinfo="mail"></span>
+              <span class="pinfo-val" id="userEmail" style="direction:ltr;">—</span>
+            </div>
+            <div class="pinfo-item">
+              <span class="pinfo-icon pinfo-svg" data-pinfo="key"></span>
+              <span class="pinfo-val national-id-masked" id="userNationalId">—</span>
+            </div>
+            <div class="pinfo-item">
+              <span class="pinfo-icon pinfo-svg" data-pinfo="calendar"></span>
+              <span class="pinfo-val" id="userJoined">—</span>
+            </div>
+          </div>
+
+          <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.5rem;">
+            <button type="button" class="btn btn-primary btn-sm" style="justify-content:center;" onclick="switchTab('edit')">تعديل البيانات</button>
+            <a href="notifications.html" class="btn btn-ghost btn-sm" style="justify-content:center;">الإشعارات</a>
+            <button type="button" class="btn btn-ghost btn-sm" style="justify-content:center;color:var(--danger);" onclick="handleLogout()">تسجيل الخروج</button>
+            <div id="adminLinkWrap" style="display:none;">
+              <a href="admin.html" class="btn btn-sm" style="width:100%;justify-content:center;background:rgba(239,68,68,0.1);color:var(--danger);">لوحة التحكم</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div>
+          <div class="tab-nav">
+            <button type="button" class="tab-btn active" id="tab-rides" onclick="switchTab('rides')">رحلاتي</button>
+            <button type="button" class="tab-btn" id="tab-history" onclick="switchTab('history')">السجل</button>
+            <button type="button" class="tab-btn" id="tab-edit" onclick="switchTab('edit')">تعديل البيانات</button>
+            <button type="button" class="tab-btn" id="tab-security" onclick="switchTab('security')">الأمان</button>
+          </div>
+
+          <!-- My Rides Tab -->
+          <div class="tab-pane active" id="pane-rides">
+            <div id="myRidesGrid" class="rides-grid">
+              <div class="skeleton-card"><div class="skeleton-line" style="width:70%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:50%;height:.8rem"></div></div>
+              <div class="skeleton-card"><div class="skeleton-line" style="width:60%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:80%;height:.8rem"></div></div>
+            </div>
+          </div>
+
+          <!-- History Tab -->
+          <div class="tab-pane" id="pane-history">
+            <div id="historyGrid" class="rides-grid">
+              <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+                <div class="history-empty-ic" style="display:flex;justify-content:center;margin-bottom:.75rem;opacity:.6;"></div>
+                <p>لا توجد رحلات منتهية بعد</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Tab -->
+          <div class="tab-pane" id="pane-edit">
+            <div class="edit-form-card">
+              <div style="margin-bottom:1.25rem;">
+                <h3>تعديل البيانات الشخصية</h3>
+                <p style="font-size:.82rem;color:var(--text-muted);margin-top:.25rem;">يمكنك تحديث معلومات حسابك من هنا</p>
+              </div>
+
+              <!-- Alert about national ID -->
+              <div class="alert-box info" style="margin-bottom:1rem;">
+                <span class="alert-ic" aria-hidden="true"></span>
+                رقم الهوية الوطنية مطلوب لضمان الأمان وموثوقية المنصة. لن يُشارك مع أحد.
+              </div>
+
+              <div class="edit-grid">
+                <div class="form-group compact">
+                  <label class="form-label">الاسم الكامل *</label>
+                  <input type="text" id="editName" class="form-control" />
+                </div>
+                <div class="form-group compact">
+                  <label class="form-label">رقم الهاتف</label>
+                  <input type="tel" id="editPhone" class="form-control" dir="ltr" placeholder="07xxxxxxxx" />
+                  <div class="form-hint">يستخدم للتواصل في الرحلات</div>
+                </div>
+                <div class="form-group compact">
+                  <label class="form-label">رقم الهوية الوطنية *</label>
+                  <input type="text" id="editNationalId" class="form-control" dir="ltr" inputmode="numeric" maxlength="10" placeholder="10 أرقام" />
+                  <div class="form-hint">مطلوب للتحقق من هويتك</div>
+                </div>
+                <div class="form-group compact">
+                  <label class="form-label">الجنس</label>
+                  <select id="editGender" class="form-control">
+                    <option value="male">ذكر</option>
+                    <option value="female">أنثى</option>
+                    <option value="other">أفضّل عدم التحديد</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="driverExtras" class="driver-extras" style="display:none;">
+                <h4 style="font-size:.875rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem;"><span class="car-ic" aria-hidden="true"></span> بيانات السائق</h4>
+                <div class="form-group">
+                  <label class="form-label">اسم السيارة والموديل</label>
+                  <input type="text" id="editCarName" class="form-control" placeholder="مثال: تويوتا كورولا 2019" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">لون السيارة</label>
+                  <input type="text" id="editCarColor" class="form-control" placeholder="مثال: أبيض" />
+                </div>
+              </div>
+
+              <div class="save-row">
+                <span class="save-note">يتم حفظ التعديلات مباشرة على حسابك.</span>
+                <button type="button" class="btn btn-primary" id="saveProfileBtn" onclick="handleSaveProfile()" style="min-width:165px;justify-content:center;">حفظ التغييرات</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Tab -->
+          <div class="tab-pane" id="pane-security">
+            <div class="edit-form-card">
+              <h3 style="margin-bottom:1rem;">إعدادات الأمان</h3>
+
+              <div class="alert-box info" style="margin-bottom:1.25rem;">
+                <span class="sec-alert-ic" aria-hidden="true"></span>
+                حافظ على أمان حسابك بتغيير كلمة المرور بانتظام.
+              </div>
+
+              <!-- Account Info -->
+              <div style="background:var(--bg);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.25rem;">
+                <h4 style="font-size:.875rem;margin-bottom:.75rem;color:var(--text-secondary);">معلومات الحساب</h4>
+                <div style="display:flex;flex-direction:column;gap:.5rem;font-size:.875rem;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:var(--text-muted);">البريد الإلكتروني</span>
+                    <span id="secEmail" style="direction:ltr;font-weight:600;">—</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:var(--text-muted);">رقم الهوية</span>
+                    <span id="secNationalId" class="national-id-masked" style="font-weight:600;">—</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:var(--text-muted);">آخر تسجيل دخول</span>
+                    <span id="secLastLogin" style="font-weight:600;">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Change Password -->
+              <div>
+                <h4 style="font-size:.875rem;margin-bottom:.75rem;">تغيير كلمة المرور</h4>
+                <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:1rem;">سنرسل رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني</p>
+                <button type="button" class="btn btn-outline btn-sm" id="sendResetBtn" onclick="sendPasswordReset()">
+                  إرسال رابط تغيير كلمة المرور
+                </button>
+              </div>
+
+              <!-- Danger Zone -->
+              <div class="security-section">
+                <h4><span class="danger-ic" aria-hidden="true"></span> منطقة الخطر</h4>
+                <p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:.75rem;">هذه الإجراءات لا يمكن التراجع عنها</p>
+                <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,0.1);color:var(--danger);" onclick="confirmDeleteAccount()">
+                  حذف الحساب نهائياً
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2025 توصيلة.space</span>
+        <span>صُنع في إربد، الأردن</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { requireAuth, getUserData, logout, resetPassword } from './auth.js';
+    import { getUserRides, getStatusLabel } from './rides.js';
+    import { listenToUnreadCount } from './notifications.js';
+    import { formatDate, formatTime, priceFormat, starsHTML, formatTimestamp, validatePhone, validateNationalId, sanitizeText } from './helpers.js';
+    import { showToast } from './toast.js';
+    import { db } from './Firebaseconfig.js';
+    import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { icons } from './icons.js';
+    import { mountMobileNav } from './nav-init.js';
+
+    const ic = (name) => icons[name] || '';
+    mountMobileNav('profile');
+    document.querySelector('.page-h-ic').innerHTML = ic('user');
+    document.querySelector('.profile-loading-ic').innerHTML = ic('loader');
+    document.querySelector('.history-empty-ic').innerHTML = ic('inbox');
+
+    document.querySelectorAll('.pinfo-svg[data-pinfo]').forEach((el) => {
+      const k = el.getAttribute('data-pinfo');
+      if (k === 'phone') el.innerHTML = ic('phone');
+      if (k === 'mail') el.innerHTML = ic('mail');
+      if (k === 'key') el.innerHTML = ic('key');
+      if (k === 'calendar') el.innerHTML = ic('calendar');
+    });
+
+    document.querySelectorAll('.alert-ic, .sec-alert-ic').forEach(el => el.innerHTML = ic('alert'));
+    document.querySelectorAll('.car-ic').forEach(el => el.innerHTML = ic('car'));
+    document.querySelectorAll('.danger-ic').forEach(el => el.innerHTML = ic('alert'));
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('hamburger').classList.toggle('open');
+      document.getElementById('mobileNav').classList.toggle('open');
+    });
+
+    window.handleLogout = logout;
+    document.getElementById('mobileLogoutLink')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      logout();
+    });
+
+    window.switchTab = function(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById(`pane-${tab}`).classList.add('active');
+    };
+
+    const user = await requireAuth('login.html');
+    if (!user) return;
+
+    const data = await getUserData(user.uid);
+    if (!data) return;
+
+    // Show profile
+    document.getElementById('loadingProfile').style.display = 'none';
+    document.getElementById('profileLayout').style.display = 'grid';
+
+    // Fill sidebar
+    document.getElementById('avatarEl').textContent = data.name ? data.name.charAt(0) : '؟';
+    document.getElementById('userName').textContent = data.name || '';
+    document.getElementById('userPhone').textContent = data.phone || 'غير مضاف';
+    document.getElementById('userEmail').textContent = data.email || '';
+    const maskedId = data.nationalId ? `••••••${String(data.nationalId).slice(-4)}` : 'غير مضاف';
+    document.getElementById('userNationalId').textContent = maskedId;
+    document.getElementById('ratingNum').textContent = (data.rating || 5).toFixed(1);
+    document.getElementById('starsEl').innerHTML = starsHTML(data.rating || 5);
+    if (data.createdAt) {
+      document.getElementById('userJoined').textContent = 'انضم ' + formatTimestamp(data.createdAt);
+    }
+
+    const roleLabels = { passenger: 'راكب', driver: 'سائق', admin: 'مدير' };
+    const roleClasses = { passenger: 'badge-passenger', driver: 'badge-driver', admin: 'badge-admin' };
+    document.getElementById('userRoleBadge').innerHTML = `<span class="badge-role ${roleClasses[data.role] || 'badge-passenger'}">${roleLabels[data.role] || 'راكب'}</span>`;
+
+    if (data.role === 'admin') document.getElementById('adminLinkWrap').style.display = 'block';
+    if (data.role === 'driver') document.getElementById('driverExtras').style.display = 'block';
+
+    // Security tab
+    document.getElementById('secEmail').textContent = data.email || '—';
+    document.getElementById('secNationalId').textContent = maskedId;
+    if (data.lastLoginAt) {
+      document.getElementById('secLastLogin').textContent = formatTimestamp(data.lastLoginAt);
+    } else {
+      document.getElementById('secLastLogin').textContent = 'الآن';
+    }
+
+    // Fill edit form
+    document.getElementById('editName').value = data.name || '';
+    document.getElementById('editPhone').value = data.phone || '';
+    document.getElementById('editNationalId').value = data.nationalId || '';
+    document.getElementById('editGender').value = data.gender || 'other';
+    if (data.carName) document.getElementById('editCarName').value = data.carName;
+    if (data.carColor) document.getElementById('editCarColor').value = data.carColor;
+
+    // Notifications badge
+    listenToUnreadCount(user.uid, (count) => {
+      const badge = document.getElementById('notifBadge');
+      badge.style.display = count > 0 ? 'flex' : 'none';
+      badge.textContent = count > 9 ? '9+' : count;
+    });
+
+    // Load rides
+    function renderRideRow(ride) {
+      const sl = getStatusLabel(ride.status);
+      return `
+        <div class="ride-card" onclick="location.href='ride-detail.html?id=${ride.id}'" style="cursor:pointer;">
+          <div class="ride-route">
+            <div class="ride-point" style="display:flex;align-items:center;gap:0.35rem;">${ic('mapPin')}<span>${ride.from}</span></div>
+            <span class="ride-arrow" aria-hidden="true">${ic('arrowLeft')}</span>
+            <div class="ride-point" style="display:flex;align-items:center;gap:0.35rem;">${ic('flag')}<span>${ride.to}</span></div>
+          </div>
+          <div class="ride-meta">
+            <div class="ride-meta-item">${formatDate(ride.date)}</div>
+            <div class="ride-meta-item">${formatTime(ride.time)}</div>
+            <div class="ride-meta-item"><span class="badge ${sl.class}">${sl.text}</span></div>
+          </div>
+          <div class="ride-footer">
+            <span class="ride-price">${priceFormat(ride.pricePerSeat)} / شخص</span>
+            <span style="font-size:.8rem;color:var(--text-muted);">${ride.currentSeats}/${ride.maxSeats} ركاب</span>
+          </div>
+        </div>
+      `;
+    }
+
+    try {
+      const userRides = await getUserRides(user.uid);
+      const active = userRides.filter(r => r.status !== 'completed' && r.status !== 'cancelled');
+      const history = userRides.filter(r => r.status === 'completed' || r.status === 'cancelled');
+      document.getElementById('ridesCount').textContent = userRides.length;
+      document.getElementById('completedCount').textContent = history.filter(r => r.status === 'completed').length;
+      document.getElementById('myRidesGrid').innerHTML = active.length
+        ? active.map(renderRideRow).join('')
+        : `<div class="empty-state"><div class="empty-ic">${ic('car')}</div><h3>لا توجد رحلات نشطة</h3><p><a href="rides.html" class="btn btn-primary btn-sm">استعرض الرحلات</a></p></div>`;
+      document.getElementById('historyGrid').innerHTML = history.length
+        ? history.map(renderRideRow).join('')
+        : `<div class="empty-state"><div class="empty-ic">${ic('inbox')}</div><h3>لا توجد رحلات في السجل</h3></div>`;
+    } catch(e) {
+      document.getElementById('myRidesGrid').innerHTML = '<div class="empty-state"><p>حدث خطأ في تحميل الرحلات</p></div>';
+    }
+
+    // Save profile
+    window.handleSaveProfile = async function() {
+      const saveBtn = document.getElementById('saveProfileBtn');
+      const name = sanitizeText(document.getElementById('editName').value, 80);
+      const phone = document.getElementById('editPhone').value.trim();
+      const nationalId = document.getElementById('editNationalId').value.trim().replace(/\D/g, '');
+      const gender = document.getElementById('editGender').value;
+      const carName = document.getElementById('editCarName')?.value.trim() || '';
+      const carColor = document.getElementById('editCarColor')?.value.trim() || '';
+
+      if (!name) { showToast('أدخل اسمك', 'error'); return; }
+      if (phone && !validatePhone(phone)) { showToast('رقم الهاتف غير صالح', 'error'); return; }
+      if (nationalId && !validateNationalId(nationalId)) { showToast('رقم الهوية يجب أن يكون 10 أرقام', 'error'); return; }
+
+      try {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `${ic('loader')} جارٍ الحفظ...`;
+        const updates = { name, phone, gender };
+        if (nationalId) updates.nationalId = nationalId;
+        if (carName) updates.carName = sanitizeText(carName, 80);
+        if (carColor) updates.carColor = sanitizeText(carColor, 40);
+        await updateDoc(doc(db, 'users', user.uid), updates);
+        document.getElementById('userName').textContent = name;
+        document.getElementById('userPhone').textContent = phone || 'غير مضاف';
+        if (nationalId) {
+          const maskedNew = `••••••${nationalId.slice(-4)}`;
+          document.getElementById('userNationalId').textContent = maskedNew;
+          document.getElementById('secNationalId').textContent = maskedNew;
+        }
+        showToast('تم حفظ التغييرات بنجاح', 'success');
+      } catch(e) {
+        showToast('حدث خطأ أثناء الحفظ', 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'حفظ التغييرات';
+      }
+    };
+
+    // Send password reset
+    window.sendPasswordReset = async function() {
+      if (!data.email) return;
+      const btn = document.getElementById('sendResetBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+      await resetPassword(data.email);
+      btn.disabled = false;
+      btn.textContent = 'تم الإرسال ✓';
+    };
+
+    // Delete account confirmation
+    window.confirmDeleteAccount = function() {
+      const confirmed = confirm('هل أنت متأكد من حذف حسابك نهائياً؟ هذا الإجراء لا يمكن التراجع عنه.');
+      if (confirmed) {
+        const confirmed2 = confirm('تأكيد أخير: سيتم حذف جميع بياناتك ورحلاتك بشكل نهائي.');
+        if (confirmed2) {
+          showToast('للحذف النهائي، تواصل مع الدعم الفني: support@tawsileh.space', 'info', 6000);
+        }
+      }
+    };
+  </script>
+</body>
+</html>

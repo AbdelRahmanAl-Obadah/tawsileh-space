@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | توصيلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { background: #F1F5F9; }
+    .admin-layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .admin-sidebar {
+      background: var(--primary);
+      color: white;
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: 240px;
+      padding: 1.5rem 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .admin-logo { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem; }
+    .admin-logo h2 { font-size: 1.2rem; color: white; }
+    .admin-logo span { color: var(--accent); }
+    .admin-logo p { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+    .admin-nav { flex: 1; }
+    .admin-nav-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem 1.5rem; font-size: 0.875rem; font-weight: 500;
+      color: rgba(255,255,255,0.6); cursor: pointer; transition: all var(--transition);
+      border: none; background: none; width: 100%; text-align: right; font-family: var(--font);
+    }
+    .admin-nav-item:hover { color: white; background: rgba(255,255,255,0.06); }
+    .admin-nav-item.active { color: white; background: rgba(37,99,235,0.4); border-right: 3px solid var(--secondary); }
+    .admin-nav-item .admin-ic { width: 22px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .admin-nav-item .admin-ic .icon-svg { width: 1.05rem; height: 1.05rem; }
+    .admin-h1 { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .admin-h1 .admin-ic .icon-svg { width: 1.35rem; height: 1.35rem; }
+    .admin-btn-ic { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .admin-btn-ic .icon-svg { width: 1rem; height: 1rem; }
+    .admin-logout { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); }
+    .admin-main { margin-right: 240px; padding: 2rem; min-height: 100vh; }
+    .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+    .admin-topbar h1 { font-size: 1.5rem; }
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+    /* Stats Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .stat-card-icon { width: 44px; height: 44px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; color: var(--secondary); }
+    .stat-card-icon .icon-svg { width: 1.35rem; height: 1.35rem; }
+    .stat-card-num { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .stat-card-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+    /* Table */
+    .admin-table-wrap { background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+    .admin-table-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+    .admin-table-header h3 { font-size: 0.975rem; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #F8FAFC; }
+    th { padding: 0.75rem 1rem; text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+    td { padding: 0.85rem 1rem; font-size: 0.85rem; border-top: 1px solid var(--border); }
+    tr:hover td { background: rgba(37,99,235,0.02); }
+    .table-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), #3B82F6); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.85rem; }
+    .badge-table { padding: 0.2rem 0.5rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
+    .role-passenger { background: rgba(37,99,235,0.1); color: var(--secondary); }
+    .role-driver { background: rgba(34,197,94,0.1); color: var(--accent-dark); }
+    .role-admin { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .action-btn { padding: 0.25rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: none; cursor: pointer; font-size: 0.75rem; font-family: var(--font); transition: all var(--transition); }
+    .action-btn:hover { background: var(--bg); }
+    .action-btn.danger { color: var(--danger); border-color: rgba(239,68,68,0.2); }
+    .action-btn.danger:hover { background: rgba(239,68,68,0.05); }
+    /* Broadcast form */
+    .broadcast-card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); max-width: 600px; }
+    .hero-editor { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); max-width: 600px; margin-bottom: 1.5rem; }
+    @media (max-width: 900px) {
+      .admin-sidebar { display: none; }
+      .admin-main { margin-right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="admin-sidebar" id="adminSidebar">
+    <div class="admin-logo">
+      <h2>توصيلة<span>.space</span></h2>
+      <p>لوحة التحكم</p>
+    </div>
+    <nav class="admin-nav">
+      <button type="button" class="admin-nav-item active" onclick="showSection('dashboard')"><span class="admin-ic" data-icon="chart"></span> لوحة المعلومات</button>
+      <button type="button" class="admin-nav-item" onclick="showSection('users')"><span class="admin-ic" data-icon="users"></span> المستخدمون</button>
+      <button type="button" class="admin-nav-item" onclick="showSection('rides')"><span class="admin-ic" data-icon="car"></span> الرحلات</button>
+      <button type="button" class="admin-nav-item" onclick="showSection('notifications')"><span class="admin-ic" data-icon="megaphone"></span> الإشعارات</button>
+      <button type="button" class="admin-nav-item" onclick="showSection('settings')"><span class="admin-ic" data-icon="settings"></span> الإعدادات</button>
+    </nav>
+    <div class="admin-logout">
+      <button type="button" class="admin-nav-item" onclick="handleLogout()" style="color:rgba(239,68,68,0.7);">
+        <span class="admin-ic" data-icon="logOut"></span> تسجيل الخروج
+      </button>
+      <a href="index.html" class="admin-nav-item" style="display:flex;color:rgba(255,255,255,.4);font-size:.8rem;">
+        <span class="admin-ic" data-icon="arrowRight"></span> العودة للموقع
+      </a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main class="admin-main">
+
+    <!-- Dashboard Section -->
+    <div class="admin-section active" id="section-dashboard">
+      <div class="admin-topbar">
+        <div>
+          <h1 class="admin-h1"><span class="admin-ic" data-icon="chart"></span> لوحة المعلومات</h1>
+          <p style="font-size:.875rem;color:var(--text-muted);margin-top:.2rem;">مرحباً بك في لوحة تحكم توصيلة</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm admin-btn-ic" onclick="loadDashboard()"><span data-icon="refresh"></span> تحديث</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:rgba(37,99,235,.1);"><span data-icon="users"></span></div>
+          <div class="stat-card-num" id="adminStatUsers">—</div>
+          <div class="stat-card-label">إجمالي المستخدمين</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:rgba(34,197,94,.1);"><span data-icon="car"></span></div>
+          <div class="stat-card-num" id="adminStatRides">—</div>
+          <div class="stat-card-label">إجمالي الرحلات</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:rgba(245,158,11,.1);"><span data-icon="zap"></span></div>
+          <div class="stat-card-num" id="adminStatActive">—</div>
+          <div class="stat-card-label">رحلات نشطة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:rgba(34,197,94,.1);"><span data-icon="check"></span></div>
+          <div class="stat-card-num" id="adminStatCompleted">—</div>
+          <div class="stat-card-label">رحلات منتهية</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:rgba(37,99,235,.1);"><span data-icon="steering"></span></div>
+          <div class="stat-card-num" id="adminStatDrivers">—</div>
+          <div class="stat-card-label">سائقون</div>
+        </div>
+      </div>
+      <!-- Recent rides quick view -->
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <h3 class="admin-h1" style="font-size:0.975rem;margin:0;font-weight:700;"><span class="admin-ic" data-icon="clock"></span> آخر الرحلات</h3>
+          <button class="btn btn-ghost btn-sm" onclick="showSection('rides')">عرض الكل</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="dashRidesTable">
+            <thead><tr><th>المسار</th><th>التاريخ</th><th>الحالة</th><th>الركاب</th></tr></thead>
+            <tbody id="dashRidesBody"><tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Section -->
+    <div class="admin-section" id="section-users">
+      <div class="admin-topbar">
+        <h1 class="admin-h1"><span class="admin-ic" data-icon="users"></span> المستخدمون</h1>
+        <button type="button" class="btn btn-primary btn-sm admin-btn-ic" onclick="loadUsers()"><span data-icon="refresh"></span> تحديث</button>
+      </div>
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <h3>قائمة المستخدمين</h3>
+          <label class="admin-btn-ic" style="margin:0;"><span data-icon="search"></span><input type="text" placeholder="بحث..." id="userSearch" oninput="filterUsers()" style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:.35rem .75rem;font-family:var(--font);font-size:.825rem;min-width:12rem;" /></label>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>المستخدم</th><th>البريد</th><th>الهاتف</th><th>الدور</th><th>تاريخ التسجيل</th><th>إجراءات</th></tr></thead>
+            <tbody id="usersTableBody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rides Section -->
+    <div class="admin-section" id="section-rides">
+      <div class="admin-topbar">
+        <h1 class="admin-h1"><span class="admin-ic" data-icon="car"></span> الرحلات</h1>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <select id="ridesFilter" onchange="loadRides()" style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:.4rem .75rem;font-family:var(--font);">
+            <option value="all">الكل</option>
+            <option value="open">مفتوحة</option>
+            <option value="accepted">مقبولة</option>
+            <option value="in_progress">جارية</option>
+            <option value="completed">منتهية</option>
+            <option value="cancelled">ملغية</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm admin-btn-ic" onclick="loadRides()"><span data-icon="refresh"></span> تحديث</button>
+        </div>
+      </div>
+      <div class="admin-table-wrap">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>المسار</th><th>صاحب الرحلة</th><th>التاريخ</th><th>السعر</th><th>الحالة</th><th>الركاب</th><th>إجراءات</th></tr></thead>
+            <tbody id="ridesTableBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications Section -->
+    <div class="admin-section" id="section-notifications">
+      <div class="admin-topbar"><h1 class="admin-h1"><span class="admin-ic" data-icon="megaphone"></span> إرسال إشعار جماعي</h1></div>
+      <div class="broadcast-card">
+        <h3 class="admin-h1" style="margin-bottom:1.25rem;font-size:1rem;"><span class="admin-ic" data-icon="megaphone"></span> إشعار للجميع</h3>
+        <div class="form-group">
+          <label class="form-label">عنوان الإشعار</label>
+          <input type="text" id="broadcastTitle" class="form-control" placeholder="مثال: تحديث جديد على المنصة" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">نص الإشعار</label>
+          <textarea id="broadcastBody" class="form-control" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary admin-btn-ic" onclick="doBroadcast()"><span data-icon="send"></span> إرسال للجميع</button>
+      </div>
+    </div>
+
+    <!-- Settings Section -->
+    <div class="admin-section" id="section-settings">
+      <div class="admin-topbar"><h1 class="admin-h1"><span class="admin-ic" data-icon="settings"></span> الإعدادات</h1></div>
+      <div class="hero-editor">
+        <h3 class="admin-h1" style="margin-bottom:1.25rem;font-size:1rem;"><span class="admin-ic" data-icon="home"></span> تعديل القسم الرئيسي</h3>
+        <div class="form-group">
+          <label class="form-label">العنوان الرئيسي</label>
+          <input type="text" id="heroTitle" class="form-control" placeholder="شارك مشوارك ووصّل أوفر" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">النص الوصفي</label>
+          <textarea id="heroSubtitle" class="form-control" rows="3" placeholder="منصة مشاركة المشاوير..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary admin-btn-ic" onclick="doUpdateHero()"><span data-icon="save"></span> حفظ التغييرات</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import { requireAdmin, logout } from './auth.js';
+    import { getDashboardStats, getAllUsers, getAllRides, updateUserRole, banUser, adminDeleteRide, sendBroadcastNotification, updateHeroContent } from './admin.js';
+    import { formatTimestamp } from './helpers.js';
+    import { showToast } from './toast.js';
+    import { icons } from './icons.js';
+
+    const ic = (name) => icons[name] || '';
+    document.querySelectorAll('[data-icon]').forEach((el) => {
+      const name = el.getAttribute('data-icon');
+      el.innerHTML = ic(name);
+    });
+
+    window.handleLogout = logout;
+
+    // Check admin auth
+    const adminData = await requireAdmin();
+    if (!adminData) return;
+
+    window.showSection = function(name) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById(`section-${name}`).classList.add('active');
+      // highlight nav item
+      document.querySelectorAll('.admin-nav-item').forEach(b => {
+        if (b.getAttribute('onclick')?.includes(name)) b.classList.add('active');
+      });
+      if (name === 'users') loadUsers();
+      if (name === 'rides') loadRides();
+    };
+
+    const statusLabels = { open: 'مفتوحة', accepted: 'مقبولة', in_progress: 'جارية', completed: 'منتهية', cancelled: 'ملغية' };
+
+    // Dashboard
+    window.loadDashboard = async function() {
+      const stats = await getDashboardStats();
+      document.getElementById('adminStatUsers').textContent = stats.totalUsers;
+      document.getElementById('adminStatRides').textContent = stats.totalRides;
+      document.getElementById('adminStatActive').textContent = stats.activeRides;
+      document.getElementById('adminStatCompleted').textContent = stats.completedRides;
+      document.getElementById('adminStatDrivers').textContent = stats.totalDrivers;
+
+      const rides = await getAllRides('all', 10);
+      document.getElementById('dashRidesBody').innerHTML = rides.map(r => `
+        <tr>
+          <td><strong>${r.from}</strong> → ${r.to}</td>
+          <td>${r.date || '—'}</td>
+          <td>${statusLabels[r.status] || r.status}</td>
+          <td>${r.currentSeats}/${r.maxSeats}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">لا توجد رحلات</td></tr>';
+    };
+
+    loadDashboard();
+
+    // Users
+    let allUsers = [];
+    window.loadUsers = async function() {
+      document.getElementById('usersTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>';
+      const { users } = await getAllUsers(50);
+      allUsers = users;
+      renderUsers(users);
+    };
+
+    function renderUsers(users) {
+      const roleMap = { passenger: 'راكب', driver: 'سائق', admin: 'مدير' };
+      document.getElementById('usersTableBody').innerHTML = users.map(u => `
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:.6rem;">
+            <div class="table-avatar">${u.name?.charAt(0) || '?'}</div>
+            <div><div style="font-weight:600;">${u.name || '—'}</div>${u.banned ? '<span style="font-size:.7rem;color:var(--danger);">محظور</span>' : ''}</div>
+          </div></td>
+          <td style="direction:ltr;text-align:right;">${u.email || '—'}</td>
+          <td>${u.phone || '—'}</td>
+          <td><span class="badge-table role-${u.role}">${roleMap[u.role] || u.role}</span></td>
+          <td style="font-size:.8rem;color:var(--text-muted);">${u.createdAt ? formatTimestamp(u.createdAt) : '—'}</td>
+          <td>
+            <div style="display:flex;gap:.3rem;flex-wrap:wrap;">
+              <button class="action-btn" onclick="changeRole('${u.id}', 'driver')">سائق</button>
+              <button class="action-btn" onclick="changeRole('${u.id}', 'passenger')">راكب</button>
+              <button class="action-btn danger" onclick="doBanUser('${u.id}')">حظر</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">لا توجد مستخدمون</td></tr>';
+    }
+
+    window.filterUsers = function() {
+      const q = document.getElementById('userSearch').value.toLowerCase();
+      renderUsers(allUsers.filter(u => (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)));
+    };
+
+    window.changeRole = async function(uid, role) {
+      await updateUserRole(uid, role);
+      loadUsers();
+    };
+    window.doBanUser = async function(uid) {
+      if (confirm('هل تريد حظر هذا المستخدم؟')) { await banUser(uid); loadUsers(); }
+    };
+
+    // Rides
+    window.loadRides = async function() {
+      document.getElementById('ridesTableBody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>';
+      const filter = document.getElementById('ridesFilter').value;
+      const rides = await getAllRides(filter, 50);
+      document.getElementById('ridesTableBody').innerHTML = rides.map(r => `
+        <tr>
+          <td><strong>${r.from}</strong> → ${r.to}</td>
+          <td>${r.creatorName || '—'}</td>
+          <td>${r.date || '—'}</td>
+          <td>${r.pricePerSeat} د.أ</td>
+          <td>${statusLabels[r.status] || r.status}</td>
+          <td>${r.currentSeats}/${r.maxSeats}</td>
+          <td>
+            <div style="display:flex;gap:.3rem;">
+              <a href="ride-detail.html?id=${r.id}" class="action-btn">عرض</a>
+              <button class="action-btn danger" onclick="doDeleteRide('${r.id}')">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">لا توجد رحلات</td></tr>';
+    };
+
+    window.doDeleteRide = async function(rideId) {
+      if (confirm('هل تريد حذف هذه الرحلة؟')) { await adminDeleteRide(rideId); loadRides(); }
+    };
+
+    // Broadcast
+    window.doBroadcast = async function() {
+      const title = document.getElementById('broadcastTitle').value.trim();
+      const body = document.getElementById('broadcastBody').value.trim();
+      if (!title || !body) { showToast('أدخل العنوان والنص', 'error'); return; }
+      await sendBroadcastNotification(title, body);
+      document.getElementById('broadcastTitle').value = '';
+      document.getElementById('broadcastBody').value = '';
+    };
+
+    // Hero Editor
+    window.doUpdateHero = async function() {
+      const title = document.getElementById('heroTitle').value.trim();
+      const subtitle = document.getElementById('heroSubtitle').value.trim();
+      if (!title) { showToast('أدخل العنوان', 'error'); return; }
+      await updateHeroContent({ title, subtitle });
+    };
+  </script>
+</body>
+</html>

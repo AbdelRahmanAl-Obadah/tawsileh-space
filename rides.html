@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرحلات المتاحة | توصيلة</title>
+  <meta name="description" content="استعرض جميع الرحلات المتاحة في إربد والأردن وانضم لما يناسبك" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .rides-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; align-items: start; }
+    .sidebar-filters { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
+    .filter-section { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem; }
+    .filter-section h4 { font-size: 0.875rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+    .filter-option { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; cursor: pointer; font-size: 0.875rem; }
+    .filter-option input[type=checkbox], .filter-option input[type=radio] { accent-color: var(--secondary); width: 15px; height: 15px; }
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    .results-count { font-size: 0.9rem; color: var(--text-secondary); }
+    .sort-select { padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: white; font-family: var(--font); font-size: 0.875rem; direction: rtl; }
+    .load-more-wrap { text-align: center; margin-top: 2rem; }
+    .search-bar-top { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; display: flex; gap: 0.75rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm); flex-wrap: wrap; align-items: flex-end; }
+    .search-bar-top input { flex: 1; min-width: 130px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-family: var(--font); font-size: 0.875rem; }
+    .mobile-filter-btn { display: none; }
+    @media (max-width: 768px) {
+      .rides-layout { grid-template-columns: 1fr; }
+      .sidebar-filters { display: none; position: fixed; }
+      .sidebar-filters.open { display: block; position: fixed; top: 0; right: 0; left: 0; bottom: 0; z-index: 1500; overflow-y: auto; padding: 1rem; background: rgba(0,0,0,0.5); }
+      .sidebar-filters.open .filter-inner { background: white; border-radius: var(--radius-lg); padding: 1.5rem; }
+      .mobile-filter-btn { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html" class="active">الرحلات</a>
+        <a href="create-ride.html">إنشاء رحلة</a>
+        <a href="profile.html">حسابي</a>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-notif-btn" onclick="location.href='notifications.html'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <a href="login.html" class="btn btn-primary btn-sm" id="loginNavBtn">تسجيل الدخول</a>
+        <button class="btn btn-ghost btn-sm" id="logoutNavBtn" style="display:none" onclick="handleLogout()">خروج</button>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav"></div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <div class="container">
+        <h1 class="page-h-with-icon"><span class="page-h-ic" aria-hidden="true"></span> الرحلات المتاحة</h1>
+        <p>تصفّح الرحلات المفتوحة وانضم لما يناسبك</p>
+      </div>
+    </div>
+
+    <div class="container" style="padding-bottom:3rem;">
+      <div class="search-bar-top">
+        <input type="text" id="filterFrom" placeholder="من أين؟" />
+        <input type="text" id="filterTo" placeholder="إلى أين؟" />
+        <input type="date" id="filterDate" />
+        <button type="button" class="btn btn-primary btn-sm" onclick="applyFilters()" style="display:inline-flex;align-items:center;gap:.35rem;"><span class="search-ic"></span>بحث</button>
+        <button type="button" class="btn btn-ghost btn-sm mobile-filter-btn" onclick="toggleMobileFilter()" style="display:none;align-items:center;gap:.35rem;"><span class="filter-ic"></span>فلاتر</button>
+      </div>
+
+      <div class="rides-layout">
+        <!-- Sidebar -->
+        <div class="sidebar-filters" id="sidebarFilters">
+          <div class="filter-inner">
+            <div class="filter-section">
+              <h4>نوع الرحلة</h4>
+              <label class="filter-option"><input type="radio" name="gender" value="all" checked /> الكل</label>
+              <label class="filter-option"><input type="radio" name="gender" value="male" /> شباب فقط</label>
+              <label class="filter-option"><input type="radio" name="gender" value="female" /> بنات فقط</label>
+              <label class="filter-option"><input type="radio" name="gender" value="mixed" /> مختلط</label>
+            </div>
+            <div class="filter-section">
+              <h4>التدخين</h4>
+              <label class="filter-option"><input type="radio" name="smoking" value="all" checked /> الكل</label>
+              <label class="filter-option"><input type="radio" name="smoking" value="false" /> لا تدخين</label>
+              <label class="filter-option"><input type="radio" name="smoking" value="true" /> مسموح</label>
+            </div>
+            <div class="filter-section">
+              <h4>الحد الأقصى للسعر</h4>
+              <input type="range" min="0.5" max="10" step="0.5" value="10" id="priceRange" style="width:100%;" oninput="document.getElementById('priceVal').textContent=this.value+' د.أ'" />
+              <div style="font-size:.82rem;color:var(--text-secondary);margin-top:.3rem;">حتى <span id="priceVal">10 د.أ</span></div>
+            </div>
+            <div class="filter-section">
+              <h4>المقاعد المتبقية</h4>
+              <label class="filter-option"><input type="radio" name="seats" value="all" checked /> الكل</label>
+              <label class="filter-option"><input type="radio" name="seats" value="1" /> مقعد فأكثر</label>
+              <label class="filter-option"><input type="radio" name="seats" value="2" /> مقعدان فأكثر</label>
+              <label class="filter-option"><input type="radio" name="seats" value="3" /> ٣ مقاعد فأكثر</label>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="applyFilters()">تطبيق الفلاتر</button>
+            <button class="btn btn-ghost btn-full" onclick="clearFilters()" style="margin-top:.5rem;">مسح الكل</button>
+          </div>
+        </div>
+
+        <!-- Rides List -->
+        <div>
+          <div class="results-header">
+            <span class="results-count" id="resultsCount">جارٍ التحميل...</span>
+            <div style="display:flex;gap:.5rem;align-items:center;">
+              <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+                <option value="createdAt">الأحدث</option>
+                <option value="pricePerSeat">السعر</option>
+                <option value="date">التاريخ</option>
+              </select>
+              <a href="create-ride.html" class="btn btn-accent btn-sm" style="display:inline-flex;align-items:center;gap:.35rem;"><span class="plus-ic"></span>رحلة جديدة</a>
+            </div>
+          </div>
+          <div class="rides-grid" id="ridesGrid">
+            <div class="skeleton-card"><div class="skeleton-line" style="width:70%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:50%;height:.8rem"></div></div>
+            <div class="skeleton-card"><div class="skeleton-line" style="width:60%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:80%;height:.8rem"></div></div>
+          </div>
+          <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+            <button class="btn btn-outline" onclick="loadMore()">تحميل المزيد</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer><div class="container"><div class="footer-bottom" style="border-top:none;padding-top:0;"><span>© 2025 توصيلة.space</span><span>إربد، الأردن</span></div></div></footer>
+
+  <!-- Join Modal -->
+  <div class="modal-overlay" id="joinModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>تأكيد الانضمام للرحلة</h3>
+        <button type="button" class="modal-close" onclick="closeJoinModal()" aria-label="إغلاق"><span class="close-ic"></span></button>
+      </div>
+      <div class="modal-body" id="joinModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeJoinModal()">إلغاء</button>
+        <button type="button" class="btn btn-accent" id="confirmJoinBtn">تأكيد الانضمام</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { observeAuth, logout } from './auth.js';
+    import { getRides, joinRide } from './rides.js';
+    import { listenToUnreadCount } from './notifications.js';
+    import { JORDAN_CITIES, setupAutocomplete, formatDate, formatTime, genderLabel, smokingLabel, priceFormat } from './helpers.js';
+    import { showToast } from './toast.js';
+    import { icons } from './icons.js';
+    import { mountMobileNav, setMobileAccountLink } from './nav-init.js';
+
+    const ic = (name) => icons[name] || '';
+    mountMobileNav('standard');
+    document.querySelector('.page-h-ic').innerHTML = ic('car');
+    document.querySelector('.search-ic').innerHTML = ic('search');
+    document.querySelectorAll('.filter-ic').forEach(el => el.innerHTML = ic('settings'));
+    document.querySelectorAll('.plus-ic').forEach(el => el.innerHTML = ic('plus'));
+    document.querySelector('.close-ic').innerHTML = ic('x');
+
+    // Show mobile filter button
+    if (window.innerWidth <= 768) {
+      document.querySelector('.mobile-filter-btn').style.display = 'flex';
+    }
+
+    let currentUser = null;
+    let lastDoc = null;
+    let selectedRideId = null;
+
+    window.addEventListener('scroll', () => { document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20); });
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('hamburger').classList.toggle('open');
+      document.getElementById('mobileNav').classList.toggle('open');
+    });
+
+    observeAuth(async (user) => {
+      currentUser = user;
+      if (user) {
+        document.getElementById('loginNavBtn').style.display = 'none';
+        document.getElementById('logoutNavBtn').style.display = 'flex';
+        setMobileAccountLink(true);
+        listenToUnreadCount(user.uid, (count) => {
+          const badge = document.getElementById('notifBadge');
+          badge.style.display = count > 0 ? 'flex' : 'none';
+          badge.textContent = count > 9 ? '9+' : count;
+        });
+      } else {
+        document.getElementById('loginNavBtn').style.display = 'flex';
+        document.getElementById('logoutNavBtn').style.display = 'none';
+        setMobileAccountLink(false);
+      }
+    });
+
+    window.handleLogout = logout;
+
+    // Pre-fill from URL params
+    const params = new URLSearchParams(location.search);
+    if (params.get('from')) document.getElementById('filterFrom').value = params.get('from');
+    if (params.get('to')) document.getElementById('filterTo').value = params.get('to');
+    if (params.get('date')) document.getElementById('filterDate').value = params.get('date');
+
+    setupAutocomplete(document.getElementById('filterFrom'), JORDAN_CITIES);
+    setupAutocomplete(document.getElementById('filterTo'), JORDAN_CITIES);
+
+    function getFilters() {
+      return {
+        from: document.getElementById('filterFrom').value.trim(),
+        genderType: document.querySelector('input[name=gender]:checked')?.value || 'all',
+        smoking: document.querySelector('input[name=smoking]:checked')?.value || 'all',
+        maxPrice: parseFloat(document.getElementById('priceRange').value),
+      };
+    }
+
+    function getCreatedMs(ride) {
+      const c = ride.createdAt;
+      if (!c) return 0;
+      if (typeof c.toDate === 'function') return c.toDate().getTime();
+      return new Date(c).getTime();
+    }
+
+    function applyClientFilters(rides) {
+      const toQ = document.getElementById('filterTo').value.trim().toLowerCase();
+      const dateQ = document.getElementById('filterDate').value;
+      const maxPrice = parseFloat(document.getElementById('priceRange').value);
+      const seatsMin = document.querySelector('input[name=seats]:checked')?.value || 'all';
+      return rides.filter(ride => {
+        if (toQ && !String(ride.to || '').toLowerCase().includes(toQ)) return false;
+        if (dateQ && ride.date !== dateQ) return false;
+        if (!Number.isNaN(maxPrice) && Number(ride.pricePerSeat) > maxPrice) return false;
+        if (seatsMin !== 'all') {
+          const left = (ride.maxSeats || 0) - (ride.currentSeats || 0);
+          if (left < parseInt(seatsMin)) return false;
+        }
+        return true;
+      });
+    }
+
+    function sortRidesList(rides) {
+      const key = document.getElementById('sortSelect')?.value || 'createdAt';
+      const copy = [...rides];
+      if (key === 'pricePerSeat') copy.sort((a,b) => Number(a.pricePerSeat) - Number(b.pricePerSeat));
+      else if (key === 'date') copy.sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')) || getCreatedMs(b) - getCreatedMs(a));
+      else copy.sort((a,b) => getCreatedMs(b) - getCreatedMs(a));
+      return copy;
+    }
+
+    function renderCard(ride) {
+      const seatsLeft = ride.maxSeats - ride.currentSeats;
+      const dots = Array.from({ length: ride.maxSeats }, (_, i) => `<span class="seat-dot${i < ride.currentSeats ? ' filled' : ''}"></span>`).join('');
+      const isPassenger = currentUser && ride.passengers?.includes(currentUser.uid);
+      const isFull = seatsLeft <= 0;
+      return `
+        <div class="ride-card">
+          <div class="ride-route">
+            <div class="ride-point" style="display:flex;align-items:center;gap:.35rem;">${ic('mapPin')}<span>${ride.from}</span></div>
+            <span class="ride-arrow">${ic('arrowLeft')}</span>
+            <div class="ride-point" style="display:flex;align-items:center;gap:.35rem;">${ic('flag')}<span>${ride.to}</span></div>
+          </div>
+          <div class="ride-meta">
+            <div class="ride-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${formatDate(ride.date)}</div>
+            <div class="ride-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${formatTime(ride.time)}</div>
+            <div class="ride-meta-item"><span class="badge badge-${ride.genderType}">${genderLabel(ride.genderType)}</span></div>
+            <div class="ride-meta-item"><span class="badge ${ride.smoking ? 'badge-smoking' : 'badge-no-smoking'}">${smokingLabel(ride.smoking)}</span></div>
+          </div>
+          ${ride.notes ? `<div style="font-size:.82rem;color:var(--text-secondary);background:rgba(37,99,235,.04);border-radius:8px;padding:.5rem .75rem;margin-bottom:.75rem;">${ride.notes}</div>` : ''}
+          <div class="ride-footer">
+            <span class="ride-price">${priceFormat(ride.pricePerSeat)} / شخص</span>
+            <div class="ride-seats"><div class="seats-dots">${dots}</div><span>${seatsLeft} متبقي</span></div>
+            ${isPassenger
+              ? `<span class="btn btn-ghost btn-sm" style="color:var(--accent);">${ic('check')}منضم</span>`
+              : isFull
+              ? `<span class="btn btn-ghost btn-sm" style="opacity:.5;cursor:not-allowed">ممتلئة</span>`
+              : `<button type="button" class="btn btn-accent btn-sm" onclick='openJoinModal(${JSON.stringify(ride.id)}, ${JSON.stringify(ride.from)}, ${JSON.stringify(ride.to)}, ${Number(ride.pricePerSeat)})'>انضم</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadRides(reset = false) {
+      if (reset) lastDoc = null;
+      const filters = getFilters();
+      const grid = document.getElementById('ridesGrid');
+      if (reset) grid.innerHTML = `<div class="skeleton-card"><div class="skeleton-line" style="width:70%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:50%;height:.8rem"></div></div><div class="skeleton-card"><div class="skeleton-line" style="width:60%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:80%;height:.8rem"></div></div>`;
+
+      const { rides: batch, lastVisible } = await getRides(filters, lastDoc, 100);
+      lastDoc = lastVisible;
+      const processed = sortRidesList(applyClientFilters(batch));
+
+      if (reset) grid.innerHTML = '';
+
+      if (!processed.length && reset) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-ic">${ic('car')}</div>
+          <h3>لا توجد رحلات بهذه المعايير</h3>
+          <p>حاول تغيير الفلاتر أو أنشئ رحلة جديدة</p>
+          <a href="create-ride.html" class="btn btn-accent" style="margin-top:1rem;display:inline-flex;align-items:center;gap:.35rem;">${ic('plus')}أنشئ رحلة</a>
+        </div>`;
+        document.getElementById('resultsCount').textContent = 'لا توجد نتائج';
+        document.getElementById('loadMoreWrap').style.display = 'none';
+        return;
+      }
+
+      processed.forEach(ride => {
+        const div = document.createElement('div');
+        div.innerHTML = renderCard(ride);
+        grid.appendChild(div.firstElementChild);
+      });
+
+      const count = grid.querySelectorAll('.ride-card').length;
+      document.getElementById('resultsCount').textContent = `${count} رحلة متاحة`;
+      document.getElementById('loadMoreWrap').style.display = lastDoc ? 'block' : 'none';
+    }
+
+    window.applyFilters = () => { document.getElementById('sidebarFilters')?.classList.remove('open'); loadRides(true); };
+    window.clearFilters = () => {
+      document.querySelectorAll('input[name=gender]')[0].checked = true;
+      document.querySelectorAll('input[name=smoking]')[0].checked = true;
+      document.querySelectorAll('input[name=seats]')[0].checked = true;
+      document.getElementById('filterFrom').value = '';
+      document.getElementById('filterTo').value = '';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('priceRange').value = 10;
+      document.getElementById('priceVal').textContent = '10 د.أ';
+      loadRides(true);
+    };
+    window.loadMore = () => loadRides(false);
+    window.toggleMobileFilter = () => { document.getElementById('sidebarFilters').classList.toggle('open'); };
+
+    // Close sidebar on backdrop click
+    document.getElementById('sidebarFilters').addEventListener('click', (e) => {
+      if (!e.target.closest('.filter-inner')) document.getElementById('sidebarFilters').classList.remove('open');
+    });
+
+    // Join modal
+    window.openJoinModal = (id, from, to, price) => {
+      if (!currentUser) { showToast('يجب تسجيل الدخول للانضمام', 'warning'); setTimeout(() => location.href='login.html',1200); return; }
+      selectedRideId = id;
+      document.getElementById('joinModalBody').innerHTML = `
+        <div style="text-align:center;padding:1rem 0;">
+          <div style="display:flex;justify-content:center;margin-bottom:1rem;color:var(--secondary);">${ic('car')}</div>
+          <p style="font-size:1.1rem;font-weight:600;margin-bottom:.5rem;">${from} ← ${to}</p>
+          <p style="color:var(--text-secondary);">السعر: <strong>${price} د.أ للشخص</strong></p>
+          <p style="font-size:.85rem;color:var(--text-muted);margin-top:.75rem;">بالانضمام تقبل شروط الاستخدام</p>
+        </div>`;
+      document.getElementById('joinModal').style.display = 'flex';
+    };
+    window.closeJoinModal = () => { document.getElementById('joinModal').style.display = 'none'; selectedRideId = null; };
+
+    document.getElementById('confirmJoinBtn').addEventListener('click', async () => {
+      if (!selectedRideId || !currentUser) return;
+      const btn = document.getElementById('confirmJoinBtn');
+      btn.classList.add('loading'); btn.disabled = true;
+      const result = await joinRide(selectedRideId, currentUser.uid);
+      btn.classList.remove('loading'); btn.disabled = false;
+      if (result.success) { closeJoinModal(); loadRides(true); }
+      else {
+        const msgs = { already_joined:'أنت منضم لهذه الرحلة مسبقاً', full:'الرحلة ممتلئة', not_open:'الرحلة غير مفتوحة', not_found:'الرحلة غير موجودة' };
+        showToast(msgs[result.error] || 'حدث خطأ', 'error');
+        closeJoinModal();
+      }
+    });
+
+    loadRides(true);
+  </script>
+</body>
+</html>

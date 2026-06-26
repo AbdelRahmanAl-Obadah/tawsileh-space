@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء رحلة | توصيلة</title>
+  <meta name="description" content="أنشئ رحلتك ووجد ركاباً موثوقين في إربد والأردن" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .create-layout { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; align-items: start; padding: 2rem 0 3rem; }
+    .form-card { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow); }
+    .form-card h2 { font-size: 1.25rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+    .step-indicator { display: flex; gap: 0; margin-bottom: 2rem; }
+    .step { flex: 1; text-align: center; position: relative; }
+    .step::after { content: ''; position: absolute; top: 16px; left: -50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+    .step:first-child::after { display: none; }
+    .step-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; margin: 0 auto 0.35rem; position: relative; z-index: 1; transition: all var(--transition); }
+    .step.active .step-dot { background: var(--secondary); color: white; }
+    .step.done .step-dot { background: var(--accent); color: white; }
+    .step-label { font-size: 0.75rem; color: var(--text-muted); }
+    .step.active .step-label { color: var(--secondary); font-weight: 600; }
+    .preview-card { background: var(--card-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); position: sticky; top: calc(var(--nav-h) + 1rem); }
+    .preview-card h3 { font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+    .preview-row { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; font-size: 0.875rem; }
+    .preview-label { color: var(--text-muted); }
+    .preview-value { font-weight: 600; color: var(--text-primary); text-align: left; }
+    .seats-picker { display: flex; align-items: center; gap: 1rem; }
+    .seat-btn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--secondary); background: none; font-size: 1.2rem; color: var(--secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all var(--transition); }
+    .seat-btn:hover { background: var(--secondary); color: white; }
+    .seat-count { font-size: 1.5rem; font-weight: 800; min-width: 30px; text-align: center; }
+    @media (max-width: 768px) { .create-layout { grid-template-columns: 1fr; } .preview-card { position: static; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+        <a href="create-ride.html" class="active">إنشاء رحلة</a>
+        <a href="profile.html">حسابي</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-primary btn-sm" id="loginNavBtn">تسجيل الدخول</a>
+        <button class="btn btn-ghost btn-sm" id="logoutNavBtn" style="display:none" onclick="handleLogout()">خروج</button>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav"></div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <div class="container">
+        <h1 class="page-h-with-icon"><span class="page-h-ic" aria-hidden="true"></span> إنشاء رحلة جديدة</h1>
+        <p>حدد تفاصيل رحلتك وانتظر انضمام الركاب</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="authLoading" style="text-align:center;padding:3rem 1rem;">
+        <div class="auth-loading-ic" style="display:flex;justify-content:center;margin-bottom:.75rem;color:var(--secondary);" aria-hidden="true"></div>
+        <p>جاري التحميل...</p>
+      </div>
+      <div class="create-layout" id="createLayout" style="display:none;">
+        <!-- Form -->
+        <div>
+          <!-- Auth warning (shown if not logged in) -->
+          <div id="authWarning" class="form-card" style="display:none;text-align:center;grid-column:1/-1;max-width:480px;margin:0 auto;width:100%;">
+            <p style="margin-bottom:1rem;">يجب تسجيل الدخول لإنشاء رحلة</p>
+            <a href="login.html?redirect=create-ride.html" class="btn btn-primary">تسجيل الدخول</a>
+          </div>
+
+          <div id="createForm" style="display:none;">
+            <div class="form-card" style="margin-bottom:1.5rem;">
+              <h2>تفاصيل الرحلة</h2>
+
+              <!-- From -->
+              <div class="form-group">
+                <label class="form-label">نقطة الانطلاق *</label>
+                <input type="text" id="from" class="form-control" placeholder="مثال: إربد - دوار الرئيس" required />
+                <span class="form-error" id="fromError"></span>
+              </div>
+
+              <!-- To -->
+              <div class="form-group">
+                <label class="form-label">الوجهة *</label>
+                <input type="text" id="to" class="form-control" placeholder="مثال: جامعة اليرموك" required />
+                <span class="form-error" id="toError"></span>
+              </div>
+
+              <!-- Date + Time -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">التاريخ *</label>
+                  <input type="date" id="rideDate" class="form-control" required />
+                  <span class="form-error" id="dateError"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">الوقت *</label>
+                  <input type="time" id="rideTime" class="form-control" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card" style="margin-bottom:1.5rem;">
+              <h2>إعدادات الرحلة</h2>
+
+              <!-- Gender Type -->
+              <div class="form-group">
+                <label class="form-label">نوع الرحلة *</label>
+                <div class="radio-group">
+                  <div class="radio-option">
+                    <input type="radio" name="genderType" id="gt-male" value="male" checked />
+                    <label for="gt-male">شباب فقط</label>
+                  </div>
+                  <div class="radio-option">
+                    <input type="radio" name="genderType" id="gt-female" value="female" />
+                    <label for="gt-female">بنات فقط</label>
+                  </div>
+                  <div class="radio-option">
+                    <input type="radio" name="genderType" id="gt-mixed" value="mixed" />
+                    <label for="gt-mixed">مختلط</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Smoking -->
+              <div class="form-group">
+                <label class="form-label">التدخين</label>
+                <div class="toggle-wrapper">
+                  <button type="button" class="toggle" id="smokingToggle" onclick="toggleSmoking()"></button>
+                  <span id="smokingLabel">غير مسموح</span>
+                </div>
+              </div>
+
+              <!-- Seats -->
+              <div class="form-group">
+                <label class="form-label">عدد المقاعد (بدونك) *</label>
+                <div class="seats-picker">
+                  <button type="button" class="seat-btn" onclick="changeSeats(-1)">−</button>
+                  <span class="seat-count" id="seatsDisplay">3</span>
+                  <button type="button" class="seat-btn" onclick="changeSeats(1)">+</button>
+                  <span style="font-size:.82rem;color:var(--text-muted);">الحد الأقصى 4</span>
+                </div>
+                <input type="hidden" id="maxSeats" value="3" />
+              </div>
+
+              <!-- Price -->
+              <div class="form-group">
+                <label class="form-label">السعر للشخص (دينار أردني) *</label>
+                <input type="number" id="pricePerSeat" class="form-control" min="0.5" max="20" step="0.25" value="1" placeholder="0.75" />
+                <span class="form-error" id="priceError"></span>
+              </div>
+            </div>
+
+            <div class="form-card" style="margin-bottom:1.5rem;">
+              <h2>ملاحظات إضافية</h2>
+              <div class="form-group" style="margin-bottom:0;">
+                <textarea id="notes" class="form-control" rows="3" placeholder="أي ملاحظات للركاب؟ مثلاً: الموعد بالضبط، مكان اللقاء..."></textarea>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-full" id="submitBtn" onclick="submitRide()" style="display:inline-flex;align-items:center;justify-content:center;gap:0.45rem;">
+              <span class="submit-ic" aria-hidden="true"></span>
+              نشر الرحلة
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-card" id="previewCard" style="display:none;">
+          <h3>معاينة الرحلة</h3>
+
+          <div style="background:rgba(37,99,235,.05);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1rem;">
+            <div style="font-weight:700;margin-bottom:.3rem;display:flex;align-items:center;gap:0.35rem;" id="preFrom">—</div>
+            <div style="color:var(--text-muted);font-size:.8rem;text-align:center;">↓</div>
+            <div style="font-weight:700;margin-top:.3rem;display:flex;align-items:center;gap:0.35rem;" id="preTo">—</div>
+          </div>
+
+          <div class="preview-row"><span class="preview-label">التاريخ</span><span class="preview-value" id="preDate">—</span></div>
+          <div class="preview-row"><span class="preview-label">الوقت</span><span class="preview-value" id="preTime">—</span></div>
+          <div class="preview-row"><span class="preview-label">النوع</span><span class="preview-value" id="preGender">شباب فقط</span></div>
+          <div class="preview-row"><span class="preview-label">التدخين</span><span class="preview-value" id="preSmoking">غير مسموح</span></div>
+          <div class="preview-row"><span class="preview-label">المقاعد</span><span class="preview-value" id="preSeats">3</span></div>
+          <div class="preview-row"><span class="preview-label">السعر / شخص</span><span class="preview-value" id="prePrice">—</span></div>
+
+          <div class="divider"></div>
+          <div style="text-align:center;padding:.5rem 0;">
+            <div class="preview-car-ic" style="display:flex;justify-content:center;margin-bottom:.25rem;color:var(--secondary);"></div>
+            <div style="font-size:.82rem;color:var(--text-muted);">ستظهر رحلتك للركاب بعد النشر مباشرة</div>
+          </div>
+
+          <div style="margin-top:1rem;padding:.75rem;background:rgba(34,197,94,.08);border-radius:var(--radius-sm);">
+            <div style="font-size:.82rem;color:var(--accent-dark);font-weight:600;display:flex;align-items:center;gap:0.35rem;"><span class="tip-ic" aria-hidden="true"></span> نصيحة</div>
+            <div style="font-size:.78rem;color:var(--text-secondary);margin-top:.2rem;">حدد مكان الانطلاق بدقة وأضف رقم هاتفك في الملاحظات</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { observeAuth, getUserData, logout } from './auth.js';
+    import { createRide } from './rides.js';
+    import { JORDAN_CITIES, setupAutocomplete, formatDate, formatTime } from './helpers.js';
+    import { showToast } from './toast.js';
+    import { icons } from './icons.js';
+    import { mountMobileNav, setMobileAccountLink } from './nav-init.js';
+
+    const ic = (name) => icons[name] || '';
+    mountMobileNav('standard');
+    document.querySelector('.page-h-ic').innerHTML = ic('plus');
+    document.querySelector('.auth-loading-ic').innerHTML = ic('loader');
+    document.querySelector('.submit-ic').innerHTML = ic('car');
+    document.querySelector('.preview-car-ic').innerHTML = ic('car');
+    document.querySelector('.tip-ic').innerHTML = ic('lightbulb');
+
+    let currentUser = null;
+    let userData = null;
+    let smokingAllowed = false;
+    let maxSeats = 3;
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('hamburger').classList.toggle('open');
+      document.getElementById('mobileNav').classList.toggle('open');
+    });
+
+    observeAuth(async (user) => {
+      document.getElementById('authLoading').style.display = 'none';
+      document.getElementById('createLayout').style.display = 'grid';
+
+      if (!user) {
+        currentUser = null;
+        userData = null;
+        document.getElementById('authWarning').style.display = 'block';
+        document.getElementById('createForm').style.display = 'none';
+        document.getElementById('previewCard').style.display = 'none';
+        document.getElementById('loginNavBtn').style.display = 'flex';
+        document.getElementById('logoutNavBtn').style.display = 'none';
+        setMobileAccountLink(false);
+        return;
+      }
+      currentUser = user;
+      userData = await getUserData(user.uid);
+      document.getElementById('authWarning').style.display = 'none';
+      document.getElementById('createForm').style.display = 'block';
+      document.getElementById('previewCard').style.display = 'block';
+      document.getElementById('loginNavBtn').style.display = 'none';
+      document.getElementById('logoutNavBtn').style.display = 'flex';
+      setMobileAccountLink(true);
+    });
+
+    window.handleLogout = logout;
+
+    // Default date to today
+    document.getElementById('rideDate').valueAsDate = new Date();
+
+    // Autocomplete
+    setupAutocomplete(document.getElementById('from'), JORDAN_CITIES, updatePreview);
+    setupAutocomplete(document.getElementById('to'), JORDAN_CITIES, updatePreview);
+
+    // Live preview update
+    function updatePreview() {
+      const fv = document.getElementById('from').value || '—';
+      const tv = document.getElementById('to').value || '—';
+      document.getElementById('preFrom').innerHTML = `${ic('mapPin')}<span>${fv}</span>`;
+      document.getElementById('preTo').innerHTML = `${ic('flag')}<span>${tv}</span>`;
+      document.getElementById('preDate').textContent = formatDate(document.getElementById('rideDate').value) || '—';
+      document.getElementById('preTime').textContent = formatTime(document.getElementById('rideTime').value) || '—';
+      const gender = document.querySelector('input[name=genderType]:checked')?.value || 'male';
+      const labels = { male: 'شباب فقط', female: 'بنات فقط', mixed: 'مختلط' };
+      document.getElementById('preGender').textContent = labels[gender];
+      document.getElementById('preSmoking').textContent = smokingAllowed ? 'مسموح' : 'غير مسموح';
+      document.getElementById('preSeats').textContent = maxSeats + ' مقاعد';
+      const price = document.getElementById('pricePerSeat').value;
+      document.getElementById('prePrice').textContent = price ? price + ' د.أ' : '—';
+    }
+
+    ['from','to','rideDate','rideTime','pricePerSeat'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updatePreview);
+    });
+    document.querySelectorAll('input[name=genderType]').forEach(r => r.addEventListener('change', updatePreview));
+
+    // Smoking toggle
+    window.toggleSmoking = function() {
+      smokingAllowed = !smokingAllowed;
+      const toggle = document.getElementById('smokingToggle');
+      toggle.classList.toggle('on', smokingAllowed);
+      document.getElementById('smokingLabel').textContent = smokingAllowed ? 'مسموح' : 'غير مسموح';
+      updatePreview();
+    };
+
+    // Seats picker
+    window.changeSeats = function(delta) {
+      maxSeats = Math.max(1, Math.min(4, maxSeats + delta));
+      document.getElementById('seatsDisplay').textContent = maxSeats;
+      document.getElementById('maxSeats').value = maxSeats;
+      updatePreview();
+    };
+
+    // Submit
+    window.submitRide = async function() {
+      if (!currentUser) { showToast('يجب تسجيل الدخول', 'warning'); return; }
+
+      // Validation
+      const from = document.getElementById('from').value.trim();
+      const to = document.getElementById('to').value.trim();
+      const date = document.getElementById('rideDate').value;
+      const time = document.getElementById('rideTime').value;
+      const price = parseFloat(document.getElementById('pricePerSeat').value);
+
+      let valid = true;
+      if (!from) { document.getElementById('fromError').textContent = 'يرجى تحديد نقطة الانطلاق'; valid = false; }
+      else document.getElementById('fromError').textContent = '';
+      if (!to) { document.getElementById('toError').textContent = 'يرجى تحديد الوجهة'; valid = false; }
+      else document.getElementById('toError').textContent = '';
+      if (!date) { document.getElementById('dateError').textContent = 'يرجى تحديد التاريخ'; valid = false; }
+      else document.getElementById('dateError').textContent = '';
+      if (!price || price < 0.5) { document.getElementById('priceError').textContent = 'السعر يجب أن يكون 0.5 دينار على الأقل'; valid = false; }
+      else document.getElementById('priceError').textContent = '';
+      if (!valid) return;
+
+      const btn = document.getElementById('submitBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      const result = await createRide({
+        from,
+        to,
+        date,
+        time,
+        genderType: document.querySelector('input[name=genderType]:checked').value,
+        smoking: smokingAllowed,
+        pricePerSeat: price,
+        maxSeats: maxSeats + 1, // +1 for creator as passenger
+        notes: document.getElementById('notes').value.trim(),
+        creatorName: userData?.name || currentUser.displayName,
+        creatorPhone: userData?.phone || ''
+      }, currentUser);
+
+      btn.classList.remove('loading');
+      btn.disabled = false;
+
+      if (result.success) {
+        setTimeout(() => location.href = 'rides.html', 1500);
+      }
+    };
+
+    updatePreview();
+  </script>
+</body>
+</html>

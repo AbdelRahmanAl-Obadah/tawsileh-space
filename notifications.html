@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإشعارات | توصيلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .notif-list { display: flex; flex-direction: column; gap: 0.5rem; max-width: 680px; margin: 0 auto; }
+    .notif-item {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: all var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+    .notif-item:hover { box-shadow: var(--shadow); transform: translateX(-2px); }
+    .notif-item.unread { border-right: 3px solid var(--secondary); background: rgba(37,99,235,0.02); }
+    .notif-icon { width: 42px; height: 42px; border-radius: 50%; background: rgba(37,99,235,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--secondary); }
+    .notif-icon .icon-svg { width: 1.15rem; height: 1.15rem; }
+    .notif-content { flex: 1; min-width: 0; }
+    .notif-title { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.2rem; }
+    .notif-body { font-size: 0.825rem; color: var(--text-secondary); }
+    .notif-time { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+    .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); flex-shrink: 0; margin-top: 6px; }
+    .notif-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; max-width: 680px; margin-left: auto; margin-right: auto; }
+    .mark-all-btn { font-size: 0.825rem; color: var(--secondary); cursor: pointer; background: none; border: none; font-family: var(--font); font-weight: 600; }
+    .mark-all-wrap { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .mark-all-wrap .icon-svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+    .mark-all-btn:hover { text-decoration: underline; }
+    .empty-notif { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+    .empty-notif .empty-notif-ic { display: flex; justify-content: center; margin-bottom: 1rem; color: var(--text-muted); }
+    .empty-notif .empty-notif-ic .icon-svg { width: 3rem; height: 3rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+        <a href="profile.html">حسابي</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" onclick="handleLogout()">خروج</button>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav"></div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <div class="container">
+        <h1 class="page-h-with-icon"><span class="page-h-ic" aria-hidden="true"></span> الإشعارات</h1>
+        <p>متابعة آخر التحديثات والتنبيهات</p>
+      </div>
+    </div>
+
+    <div class="container" style="padding-bottom:3rem;">
+      <div class="notif-header-bar">
+        <span id="unreadInfo" style="font-size:.875rem;color:var(--text-muted);"></span>
+        <button type="button" class="mark-all-btn mark-all-wrap" onclick="markAll()"><span class="mark-all-ic" aria-hidden="true"></span> تعليم الكل كمقروء</button>
+      </div>
+      <div class="notif-list" id="notifList">
+        <div class="skeleton-card"><div class="skeleton-line" style="width:60%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:80%;height:.8rem"></div></div>
+        <div class="skeleton-card"><div class="skeleton-line" style="width:70%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:50%;height:.8rem"></div></div>
+        <div class="skeleton-card"><div class="skeleton-line" style="width:50%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:65%;height:.8rem"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logout } from './auth.js';
+    import { listenToNotifications, markAsRead, markAllAsRead } from './notifications.js';
+    import { formatNotifTime } from './notifications.js';
+    import { icons } from './icons.js';
+    import { mountMobileNav, setMobileAccountLink } from './nav-init.js';
+
+    const ic = (name) => icons[name] || '';
+    mountMobileNav('standard');
+    document.querySelector('.page-h-ic').innerHTML = ic('bell');
+    const markIc = document.querySelector('.mark-all-ic');
+    if (markIc) markIc.innerHTML = ic('check');
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('hamburger').classList.toggle('open');
+      document.getElementById('mobileNav').classList.toggle('open');
+    });
+
+    window.handleLogout = logout;
+
+    const user = await requireAuth('login.html');
+    if (!user) return;
+
+    setMobileAccountLink(true);
+
+    const typeIcons = {
+      passenger_joined: ic('users'),
+      ride_accepted: ic('userCheck'),
+      ride_started: ic('play'),
+      ride_completed: ic('check'),
+      ride_cancelled: ic('x'),
+      broadcast: ic('megaphone'),
+    };
+
+    let allNotifs = [];
+
+    window.markAll = async function() {
+      await markAllAsRead(user.uid);
+    };
+
+    listenToNotifications(user.uid, (notifs) => {
+      allNotifs = notifs;
+      const unread = notifs.filter(n => !n.read).length;
+      document.getElementById('unreadInfo').textContent = unread > 0 ? `${unread} إشعار غير مقروء` : 'كل الإشعارات مقروءة';
+      const list = document.getElementById('notifList');
+      if (!notifs.length) {
+        list.innerHTML = `<div class="empty-notif"><div class="empty-notif-ic">${ic('bell')}</div><h3>لا توجد إشعارات</h3><p>ستظهر هنا عند وجود تحديثات على رحلاتك</p></div>`;
+        return;
+      }
+      list.innerHTML = notifs.map(n => `
+        <div class="notif-item ${n.read ? '' : 'unread'}" onclick="openNotif('${n.id}', '${n.rideId || ''}')">
+          <div class="notif-icon">${typeIcons[n.type] || ic('bell')}</div>
+          <div class="notif-content">
+            <div class="notif-title">${n.title}</div>
+            <div class="notif-body">${n.body}</div>
+            <div class="notif-time">${formatNotifTime(n.createdAt)}</div>
+          </div>
+          ${!n.read ? '<div class="notif-dot"></div>' : ''}
+        </div>
+      `).join('');
+    });
+
+    window.openNotif = async function(notifId, rideId) {
+      await markAsRead(notifId);
+      if (rideId) window.location.href = `ride-detail.html?id=${rideId}`;
+    };
+  </script>
+</body>
+</html>

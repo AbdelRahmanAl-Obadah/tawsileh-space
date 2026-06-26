@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توصيلة | شارك مشوارك ووصّل أوفر - إربد، الأردن</title>
+
+  <!-- SEO -->
+  <meta name="description" content="توصيلة - منصة مشاركة المشاوير الأولى في إربد والأردن. شارك رحلتك مع ركاب موثوقين ووفّر التكلفة يومياً." />
+  <meta name="keywords" content="مشاركة مشاوير, توصيلة, إربد, الأردن, جامعة اليرموك, رحلات يومية, carpool أردن" />
+  <meta name="author" content="Tawsileh" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://tawsileh.space" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tawsileh.space" />
+  <meta property="og:title" content="توصيلة | شارك مشوارك ووصّل أوفر" />
+  <meta property="og:description" content="منصة مشاركة المشاوير الأولى في إربد والأردن" />
+  <meta property="og:image" content="https://tawsileh.space/public/og-image.png" />
+  <meta property="og:locale" content="ar_JO" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="توصيلة | شارك مشوارك" />
+  <meta name="twitter:description" content="منصة مشاركة المشاوير الأولى في إربد والأردن" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="توصيلة" />
+  <link rel="apple-touch-icon" href="public/icons/icon-192.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* ===== Page-specific styles ===== */
+
+    /* Hero SVG illustration */
+    .hero-car-wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Popular routes */
+    .routes-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .route-item {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .route-item:hover {
+      background: rgba(37, 99, 235, 0.04);
+      border-color: var(--secondary);
+      transform: translateX(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .route-icon-inner { flex-shrink: 0; }
+
+    .route-text { flex: 1; }
+    .route-from { font-weight: 600; font-size: 0.88rem; color: var(--text-primary); }
+    .route-to { font-size: 0.82rem; color: var(--text-secondary); }
+    .route-arrow { color: var(--text-muted); transform: scaleX(-1); font-size: 1rem; }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+    }
+
+    .feature-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+
+    .section-tag { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .section-tag .icon-svg { width: 1rem; height: 1rem; opacity: 0.85; }
+    .hero-tag { display: inline-flex; align-items: center; gap: 0.45rem; }
+    .hero-tag .icon-svg { width: 1.1rem; height: 1.1rem; }
+    .search-field label { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .search-field label .icon-svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+    .cta-section { position: relative; }
+    .cta-bg-icon {
+      position: absolute;
+      left: 1.5rem;
+      top: -0.5rem;
+      width: 8rem;
+      height: 8rem;
+      color: white;
+      opacity: 0.07;
+      pointer-events: none;
+    }
+    .cta-bg-icon svg { width: 100%; height: 100%; }
+
+    .feature-card h3 { font-size: 1rem; margin-bottom: 0.4rem; }
+    .feature-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* Statistics */
+    .stats-section { background: linear-gradient(135deg, var(--primary) 0%, #1a3052 100%); }
+    .stat-big { color: white; text-align: center; padding: 1rem; }
+    .stat-big .number { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 900; color: var(--accent); line-height: 1; }
+    .stat-big .label { color: rgba(255,255,255,0.75); font-size: 0.95rem; margin-top: 0.3rem; }
+
+    /* CTA */
+    .cta-section {
+      background: linear-gradient(135deg, var(--secondary) 0%, #1D4ED8 100%);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2rem;
+      text-align: center;
+      color: white;
+      margin: 2rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 0.75rem; }
+    .cta-section p { color: rgba(255,255,255,0.8); margin-bottom: 1.5rem; font-size: 1rem; }
+
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn-white {
+      background: white;
+      color: var(--secondary);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .btn-white:hover { background: #f0f4ff; transform: translateY(-1px); }
+
+    .btn-white-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    .btn-white-outline:hover { background: rgba(255,255,255,0.1); }
+
+    .quick-access {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .quick-chip {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 999px;
+      padding: 0.45rem 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .quick-chip .icon-svg { width: 0.95rem; height: 0.95rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="10" fill="#2563EB"/>
+          <path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/>
+          <circle cx="11" cy="24" r="2.5" fill="#22C55E"/>
+          <circle cx="25" cy="24" r="2.5" fill="#22C55E"/>
+          <path d="M14 18H22M16 20H20" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        توصيلة<span>.space</span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="active">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+        <a href="create-ride.html">إنشاء رحلة</a>
+        <a href="profile.html">حسابي</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="nav-notif-btn" id="notifBtn" onclick="location.href='notifications.html'" title="الإشعارات">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <a href="login.html" class="btn btn-primary btn-sm" id="loginNavBtn">تسجيل الدخول</a>
+        <button class="btn btn-ghost btn-sm" id="logoutNavBtn" style="display:none" onclick="handleLogout()">خروج</button>
+      </div>
+
+      <button class="hamburger" id="hamburger" aria-label="القائمة">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav (يتم تعبئة الأيقونات من السكربت) -->
+  <div class="mobile-nav" id="mobileNav"></div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-tag">
+            <span class="hero-tag-svg" aria-hidden="true"></span>
+            المنصة الأولى في إربد
+          </div>
+          <h1>
+            شارك <span>مشوارك</span><br>
+            ووصّل <span class="accent">أوفر</span>
+          </h1>
+          <p>
+            منصة مشاركة المشاوير اليومية والجامعية في محافظة إربد والأردن. وفّر المصاريف وتعرّف على ركاب موثوقين بخطوات بسيطة.
+          </p>
+          <div class="hero-actions">
+            <a href="create-ride.html" class="btn btn-primary btn-lg" style="gap:0.5rem;">
+              <span class="btn-ic-hero" aria-hidden="true"></span>
+              أنشئ رحلة الآن
+            </a>
+            <a href="rides.html" class="btn btn-outline btn-lg">
+              استعراض الرحلات
+            </a>
+          </div>
+          <div class="quick-access">
+            <a href="login.html" class="quick-chip"><span data-icon="logIn" aria-hidden="true"></span> دخول المستخدم</a>
+            <a href="register.html" class="quick-chip"><span data-icon="user" aria-hidden="true"></span> إنشاء حساب</a>
+            <a href="admin.html" class="quick-chip"><span data-icon="settings" aria-hidden="true"></span> دخول الإدارة</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-car-wrap">
+            <svg viewBox="0 0 440 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Road -->
+              <rect x="20" y="240" width="400" height="60" rx="12" fill="#E2E8F0"/>
+              <rect x="80" y="268" width="60" height="6" rx="3" fill="white" opacity="0.7"/>
+              <rect x="190" y="268" width="60" height="6" rx="3" fill="white" opacity="0.7"/>
+              <rect x="300" y="268" width="60" height="6" rx="3" fill="white" opacity="0.7"/>
+
+              <!-- Car Body -->
+              <rect x="80" y="170" width="280" height="80" rx="18" fill="#2563EB"/>
+              <rect x="120" y="130" width="190" height="70" rx="14" fill="#3B82F6"/>
+
+              <!-- Windows -->
+              <rect x="135" y="140" width="75" height="48" rx="8" fill="#BAE6FD" opacity="0.9"/>
+              <rect x="225" y="140" width="75" height="48" rx="8" fill="#BAE6FD" opacity="0.9"/>
+
+              <!-- Headlights -->
+              <rect x="86" y="188" width="28" height="14" rx="5" fill="#FCD34D"/>
+              <rect x="326" y="188" width="28" height="14" rx="5" fill="#FEF3C7" opacity="0.6"/>
+
+              <!-- Wheels -->
+              <circle cx="145" cy="248" r="28" fill="#1E293B"/>
+              <circle cx="145" cy="248" r="14" fill="#94A3B8"/>
+              <circle cx="145" cy="248" r="6" fill="#CBD5E1"/>
+              <circle cx="295" cy="248" r="28" fill="#1E293B"/>
+              <circle cx="295" cy="248" r="14" fill="#94A3B8"/>
+              <circle cx="295" cy="248" r="6" fill="#CBD5E1"/>
+
+              <!-- Door line -->
+              <line x1="220" y1="170" x2="220" y2="248" stroke="#1D4ED8" stroke-width="2"/>
+
+              <!-- People in car -->
+              <!-- Driver -->
+              <circle cx="175" cy="155" r="12" fill="#FDE68A"/>
+              <path d="M165 172 Q175 168 185 172" stroke="#92400E" stroke-width="1.5" fill="none"/>
+              <!-- Passenger -->
+              <circle cx="265" cy="155" r="12" fill="#FECACA"/>
+              <path d="M255 172 Q265 168 275 172" stroke="#9F1239" stroke-width="1.5" fill="none"/>
+
+              <!-- Speed lines -->
+              <line x1="30" y1="190" x2="70" y2="190" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="40" y1="205" x2="72" y2="205" stroke="#BAE6FD" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+              <line x1="50" y1="220" x2="74" y2="220" stroke="#BAE6FD" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+
+              <!-- Location pins -->
+              <g transform="translate(300, 60)">
+                <circle cx="20" cy="20" r="20" fill="#22C55E" opacity="0.15"/>
+                <path d="M20 8C15.58 8 12 11.58 12 16C12 21.5 20 30 20 30C20 30 28 21.5 28 16C28 11.58 24.42 8 20 8ZM20 19C18.34 19 17 17.66 17 16C17 14.34 18.34 13 20 13C21.66 13 23 14.34 23 16C23 17.66 21.66 19 20 19Z" fill="#22C55E"/>
+              </g>
+
+              <g transform="translate(90, 50)">
+                <circle cx="20" cy="20" r="20" fill="#2563EB" opacity="0.12"/>
+                <path d="M20 8C15.58 8 12 11.58 12 16C12 21.5 20 30 20 30C20 30 28 21.5 28 16C28 11.58 24.42 8 20 8ZM20 19C18.34 19 17 17.66 17 16C17 14.34 18.34 13 20 13C21.66 13 23 14.34 23 16C23 17.66 21.66 19 20 19Z" fill="#2563EB"/>
+              </g>
+
+              <!-- Floating badge: price -->
+              <rect x="310" y="110" width="80" height="32" rx="10" fill="white" filter="url(#shadow)"/>
+              <text x="350" y="130" text-anchor="middle" font-family="Cairo,sans-serif" font-size="13" font-weight="700" fill="#15803D">0.75 د.أ</text>
+
+              <defs>
+                <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+                </filter>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SEARCH SECTION ===== -->
+  <section class="section" style="padding-top: 1rem;">
+    <div class="container">
+      <div class="search-box" id="searchBox">
+        <div class="search-field">
+          <label><span class="lbl-ic" data-lbl="mapPin"></span> نقطة الانطلاق</label>
+          <input type="text" id="searchFrom" class="form-control" placeholder="من أين؟" />
+        </div>
+        <div class="search-field">
+          <label><span class="lbl-ic" data-lbl="flag"></span> الوجهة</label>
+          <input type="text" id="searchTo" class="form-control" placeholder="إلى أين؟" />
+        </div>
+        <div class="search-field" style="max-width: 160px; min-width: 140px;">
+          <label><span class="lbl-ic" data-lbl="calendar"></span> التاريخ</label>
+          <input type="date" id="searchDate" class="form-control" />
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" onclick="doSearch()" style="flex-shrink:0;gap:0.45rem;">
+          <span class="btn-ic-search" aria-hidden="true"></span>
+          بحث
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POPULAR ROUTES ===== -->
+  <section class="section" style="padding-top: 1rem;">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag"><span class="section-tag-icon" data-icon="route"></span> مسارات</div>
+        <h2 class="section-title">المسارات الأكثر طلباً</h2>
+        <p class="section-sub">أشهر مشاوير يومية في محافظة إربد</p>
+      </div>
+      <div class="routes-list" id="routesList"></div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag"><span class="section-tag-icon" data-icon="sparkles"></span> مميزات</div>
+        <h2 class="section-title">لماذا توصيلة؟</h2>
+        <p class="section-sub">منصة آمنة وسهلة لمشاركة المشاوير اليومية</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-svg" data-icon="wallet"></div>
+          <h3>وفّر المصاريف</h3>
+          <p>شارك تكلفة الرحلة مع ركاب آخرين وخفّف عبء المواصلات اليومي بشكل ملحوظ.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-svg" data-icon="lock"></div>
+          <h3>آمن وموثوق</h3>
+          <p>جميع المستخدمين مسجّلون بحسابات حقيقية. نظام تقييمات يضمن لك راحة البال.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-svg" data-icon="zap"></div>
+          <h3>سريع وبسيط</h3>
+          <p>أنشئ رحلتك في دقيقة واحدة وانتظر انضمام الركاب. بدون تعقيدات.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-svg" data-icon="book"></div>
+          <h3>جامعي متخصص</h3>
+          <p>مصمم خصيصاً للمشاوير الجامعية في إربد وجامعة اليرموك والتقنية.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-svg" data-icon="bell"></div>
+          <h3>إشعارات فورية</h3>
+          <p>ستعرف فوراً عند انضمام راكب أو قبول سائق لرحلتك. لا تفوّت أي تحديث.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-svg" data-icon="smartphone"></div>
+          <h3>تطبيق PWA</h3>
+          <p>أضف التطبيق لشاشتك الرئيسية واستخدمه كتطبيق كامل بدون متجر تطبيقات.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STATISTICS ===== -->
+  <section class="section stats-section">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem;">
+        <div class="stat-big">
+          <div class="number" id="statUsers">—</div>
+          <div class="label">مستخدم مسجّل</div>
+        </div>
+        <div class="stat-big">
+          <div class="number" id="statRides">—</div>
+          <div class="label">رحلة منجزة</div>
+        </div>
+        <div class="stat-big">
+          <div class="number" id="statActive">—</div>
+          <div class="label">رحلة نشطة الآن</div>
+        </div>
+        <div class="stat-big">
+          <div class="number">4.9</div>
+          <div class="label">تقييم متوسط المستخدمين</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RECENT RIDES ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag"><span class="section-tag-icon" data-icon="car"></span> رحلات</div>
+        <h2 class="section-title">أحدث الرحلات</h2>
+        <p class="section-sub">رحلات مفتوحة تنتظر ركاباً الآن</p>
+      </div>
+      <div class="rides-grid" id="homeRidesGrid">
+        <!-- Skeleton loading -->
+        <div class="skeleton-card"><div class="skeleton-line" style="width:70%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:50%;height:.8rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:40%;height:.8rem"></div></div>
+        <div class="skeleton-card"><div class="skeleton-line" style="width:60%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:80%;height:.8rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:35%;height:.8rem"></div></div>
+        <div class="skeleton-card"><div class="skeleton-line" style="width:75%;height:1rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:55%;height:.8rem;margin-bottom:.5rem"></div><div class="skeleton-line" style="width:45%;height:.8rem"></div></div>
+      </div>
+      <div style="text-align:center;margin-top:2rem;">
+        <a href="rides.html" class="btn btn-outline btn-lg" id="ridesAllBtn" style="display:inline-flex;align-items:center;gap:0.4rem;">استعراض كل الرحلات <span id="ridesAllIc" style="display:inline-flex;" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <div class="cta-section">
+        <div class="cta-bg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 002 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>
+        <h2>جاهز تبدأ توفّر؟</h2>
+        <p>انضم لآلاف المستخدمين في إربد وشارك مشوارك اليومي</p>
+        <div class="cta-buttons">
+          <a href="register.html" class="btn btn-white btn-lg">إنشاء حساب مجاني</a>
+          <a href="rides.html" class="btn btn-white-outline btn-lg">استعراض الرحلات</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>توصيلة<span class="brand-accent">.space</span></h3>
+          <p>منصة مشاركة المشاوير الأولى في إربد والأردن. نجمع الركاب والسائقين في تجربة سهلة وآمنة.</p>
+          <div class="footer-social">
+            <a href="#" class="social-link" title="واتساب"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></a>
+            <a href="#" class="social-link" title="روابط التواصل"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></a>
+            <a href="#" class="social-link" title="موقع خارجي"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+            <a href="#" class="social-link" title="مشاركة"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>روابط سريعة</h4>
+          <ul>
+            <li><a href="index.html">الرئيسية</a></li>
+            <li><a href="rides.html">الرحلات</a></li>
+            <li><a href="create-ride.html">إنشاء رحلة</a></li>
+            <li><a href="profile.html">حسابي</a></li>
+            <li><a href="admin.html">دخول الإدارة</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>المساعدة</h4>
+          <ul>
+            <li><a href="#">سياسة الخصوصية</a></li>
+            <li><a href="#">الشروط والأحكام</a></li>
+            <li><a href="#">تواصل معنا</a></li>
+            <li><a href="#">الأسئلة الشائعة</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 توصيلة.space — جميع الحقوق محفوظة</span>
+        <span>صُنع في إربد، الأردن</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase & App Scripts -->
+  <script type="module">
+    import { observeAuth, logout } from './auth.js';
+    import { listenToOpenRides } from './rides.js';
+    import { listenToUnreadCount } from './notifications.js';
+    import { POPULAR_ROUTES, JORDAN_CITIES, setupAutocomplete, formatTime, formatDate, genderLabel, smokingLabel, priceFormat, seatsText } from './helpers.js';
+    import { icons } from './icons.js';
+    import { mountMobileNav, setMobileAccountLink } from './nav-init.js';
+
+    const ic = (name) => icons[name] || '';
+    function fillDataIcons() {
+      document.querySelectorAll('[data-icon]').forEach((el) => {
+        const k = el.getAttribute('data-icon');
+        if (k && icons[k]) el.innerHTML = icons[k];
+      });
+      document.querySelectorAll('.lbl-ic[data-lbl]').forEach((el) => {
+        const k = el.getAttribute('data-lbl');
+        if (k && icons[k]) el.innerHTML = icons[k];
+      });
+      const ht = document.querySelector('.hero-tag-svg');
+      if (ht) ht.innerHTML = ic('sparkles');
+      const bh = document.querySelector('.btn-ic-hero');
+      if (bh) bh.innerHTML = ic('car');
+      const bs = document.querySelector('.btn-ic-search');
+      if (bs) bs.innerHTML = ic('search');
+      const ridesAllIc = document.getElementById('ridesAllIc');
+      if (ridesAllIc) ridesAllIc.innerHTML = ic('arrowLeft');
+    }
+    fillDataIcons();
+    mountMobileNav('standard');
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Hamburger menu
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileNav.classList.toggle('open');
+    });
+
+    // Auth state
+    observeAuth(async (user) => {
+      const loginBtn = document.getElementById('loginNavBtn');
+      const logoutBtn = document.getElementById('logoutNavBtn');
+      if (user) {
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'flex';
+        setMobileAccountLink(true);
+
+        // Unread notifications badge
+        listenToUnreadCount(user.uid, (count) => {
+          const badge = document.getElementById('notifBadge');
+          if (count > 0) {
+            badge.style.display = 'flex';
+            badge.textContent = count > 9 ? '9+' : count;
+          } else {
+            badge.style.display = 'none';
+          }
+        });
+      } else {
+        loginBtn.style.display = 'flex';
+        logoutBtn.style.display = 'none';
+        setMobileAccountLink(false);
+      }
+    });
+
+    // Logout handler
+    window.handleLogout = logout;
+
+    // Popular Routes
+    const routesList = document.getElementById('routesList');
+    POPULAR_ROUTES.forEach(route => {
+      const div = document.createElement('div');
+      div.className = 'route-item';
+      div.innerHTML = `
+        <div class="route-icon-inner">${ic('route')}</div>
+        <div class="route-text">
+          <div class="route-from">${route.from}</div>
+          <div class="route-to">${route.to}</div>
+        </div>
+        <span class="route-arrow" aria-hidden="true">${ic('arrowLeft')}</span>
+      `;
+      div.addEventListener('click', () => {
+        location.href = `rides.html?from=${encodeURIComponent(route.from)}&to=${encodeURIComponent(route.to)}`;
+      });
+      routesList.appendChild(div);
+    });
+
+    // Autocomplete
+    setupAutocomplete(document.getElementById('searchFrom'), JORDAN_CITIES);
+    setupAutocomplete(document.getElementById('searchTo'), JORDAN_CITIES);
+
+    // Set default date to today
+    document.getElementById('searchDate').valueAsDate = new Date();
+
+    // Search handler
+    window.doSearch = function() {
+      const from = document.getElementById('searchFrom').value;
+      const to = document.getElementById('searchTo').value;
+      const date = document.getElementById('searchDate').value;
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      if (date) params.set('date', date);
+      location.href = `rides.html?${params.toString()}`;
+    };
+    ['searchFrom', 'searchTo', 'searchDate'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') doSearch();
+      });
+    });
+
+    // Load recent rides
+    function renderRideCard(ride) {
+      const seatsLeft = ride.maxSeats - ride.currentSeats;
+      const dots = Array.from({ length: ride.maxSeats }, (_, i) =>
+        `<span class="seat-dot${i < ride.currentSeats ? ' filled' : ''}"></span>`
+      ).join('');
+
+      return `
+        <div class="ride-card" onclick="location.href='ride-detail.html?id=${ride.id}'">
+          <div class="ride-route">
+            <div class="ride-point" style="display:flex;align-items:center;gap:0.35rem;">${ic('mapPin')}<span>${ride.from}</span></div>
+            <span class="ride-arrow" aria-hidden="true">${ic('arrowLeft')}</span>
+            <div class="ride-point" style="display:flex;align-items:center;gap:0.35rem;">${ic('flag')}<span>${ride.to}</span></div>
+          </div>
+          <div class="ride-meta">
+            <div class="ride-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              ${formatDate(ride.date)}
+            </div>
+            <div class="ride-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ${formatTime(ride.time)}
+            </div>
+            <div class="ride-meta-item">
+              <span class="badge badge-${ride.genderType}">${genderLabel(ride.genderType)}</span>
+            </div>
+            <div class="ride-meta-item">
+              <span class="badge ${ride.smoking ? 'badge-smoking' : 'badge-no-smoking'}">${smokingLabel(ride.smoking)}</span>
+            </div>
+          </div>
+          <div class="ride-footer">
+            <span class="ride-price">${priceFormat(ride.pricePerSeat)} / شخص</span>
+            <div class="ride-seats">
+              <div class="seats-dots">${dots}</div>
+              <span>${seatsLeft} متبقي</span>
+            </div>
+            <button type="button" class="btn btn-accent btn-sm" onclick="event.stopPropagation();location.href='ride-detail.html?id=${ride.id}'">انضم</button>
+          </div>
+        </div>
+      `;
+    }
+
+    listenToOpenRides((rides) => {
+      const grid = document.getElementById('homeRidesGrid');
+      if (!rides.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.5 5H6.5C5.12 5 4 6.12 4 7.5v9C4 17.88 5.12 19 6.5 19h11c1.38 0 2.5-1.12 2.5-2.5v-9C20 6.12 18.88 5 17.5 5z"/><path d="M8 5v14M16 5v14"/></svg>
+            <h3>لا توجد رحلات مفتوحة حالياً</h3>
+            <p>كن أول من ينشئ رحلة!</p>
+          </div>`;
+        return;
+      }
+      grid.innerHTML = rides.slice(0, 6).map(renderRideCard).join('');
+    });
+
+    // Stats (fetched from Firestore)
+    async function loadStats() {
+      try {
+        const { getDashboardStats } = await import('./admin.js');
+        const stats = await getDashboardStats();
+        document.getElementById('statUsers').textContent = stats.totalUsers.toLocaleString('ar');
+        document.getElementById('statRides').textContent = stats.completedRides.toLocaleString('ar');
+        document.getElementById('statActive').textContent = stats.activeRides.toLocaleString('ar');
+      } catch(e) {
+        document.getElementById('statUsers').textContent = '٠';
+        document.getElementById('statRides').textContent = '٠';
+        document.getElementById('statActive').textContent = '٠';
+      }
+    }
+    loadStats();
+  </script>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.log('SW error:', err));
+      });
+    }
+  </script>
+
+</body>
+</html>

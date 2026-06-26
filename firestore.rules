@@ -1,0 +1,115 @@
+// ===================================================
+// firestore.rules - Firebase Security Rules
+// انسخ إلى Firebase Console → Firestore → Rules
+// ===================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function userDocExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isOwner(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isAuth() && userDocExists() && userData().role == 'admin';
+    }
+
+    function isDriver() {
+      return isAuth() && userDocExists() && userData().role == 'driver';
+    }
+
+    function isNotBanned() {
+      return !userDocExists() || !userData().get('banned', false);
+    }
+
+    function validNationalId(value) {
+      return value is string && value.matches('^[0-9]{10}$');
+    }
+
+    function validUserPayload(data) {
+      return data.uid == request.auth.uid &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 80 &&
+        data.phone is string &&
+        data.phone.matches('^07[789][0-9]{7}$') &&
+        data.email is string &&
+        data.email.size() > 5 &&
+        data.gender in ['male', 'female', 'other'] &&
+        data.role in ['passenger', 'driver', 'admin'] &&
+        validNationalId(data.nationalId);
+    }
+
+    // يسمح بإنشاء حسابات قديمة (بدون هاتف/هوية) ثم استكمالها من الملف الشخصي
+    function validUserBootstrap(data) {
+      return data.uid == request.auth.uid &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 80 &&
+        data.email is string &&
+        data.gender in ['male', 'female', 'other'] &&
+        data.role == 'passenger';
+    }
+
+    // ===== Users =====
+    match /users/{userId} {
+      allow read: if isAuth();
+      allow create: if isOwner(userId) && isAuth() &&
+        (validUserPayload(request.resource.data) || validUserBootstrap(request.resource.data));
+      allow update: if (isOwner(userId) && isNotBanned() &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.banned == resource.data.banned &&
+        validUserPayload(request.resource.data)
+      ) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ===== Rides (قراءة عامة لعرض الرحلات بدون تسجيل) =====
+    match /rides/{rideId} {
+      allow read: if true;
+
+      allow create: if isAuth() && isNotBanned() &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.maxSeats <= 5 &&
+        request.resource.data.pricePerSeat >= 0;
+
+      allow update: if isAuth() && isNotBanned() && (
+        (resource.data.createdBy == request.auth.uid) ||
+        (isDriver() && resource.data.status == 'open' && request.resource.data.status == 'accepted') ||
+        (resource.data.status == 'open' && resource.data.currentSeats < resource.data.maxSeats) ||
+        isAdmin()
+      );
+
+      allow delete: if isAdmin() || (isAuth() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // ===== Notifications =====
+    match /notifications/{notifId} {
+      allow read: if isAuth() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isAuth();
+      allow update: if isAuth() && resource.data.userId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

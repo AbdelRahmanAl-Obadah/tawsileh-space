@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول | توصيلة</title>
+  <meta name="description" content="سجّل دخولك إلى منصة توصيلة" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      padding-top: calc(var(--nav-h) + 2rem);
+    }
+    .auth-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .auth-logo svg { width: 56px; height: 56px; margin: 0 auto 0.75rem; display: block; }
+    .auth-logo h1 { font-size: 1.75rem; color: var(--secondary); }
+    .auth-logo p { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem; }
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 0.5rem;
+      border: none;
+      background: none;
+      border-radius: 6px;
+      font-family: var(--font);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      color: var(--text-muted);
+    }
+    .auth-tab.active {
+      background: white;
+      color: var(--secondary);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+    .forgot-link {
+      display: block;
+      text-align: left;
+      font-size: 0.82rem;
+      color: var(--secondary);
+      margin-top: 0.4rem;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.25rem 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+    .auth-footer a { color: var(--secondary); font-weight: 600; }
+    .reset-form { display: none; }
+    .reset-form.active { display: block; }
+    .login-form.hidden { display: none; }
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-left: 0.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .password-wrap { position: relative; }
+    .toggle-pass {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0.25rem;
+      line-height: 1;
+    }
+    .password-wrap .form-control { padding-left: 2.5rem; }
+    .form-label { display: flex; align-items: center; gap: 0.35rem; }
+    .lbl-ic { display: inline-flex; color: var(--text-muted); }
+    .lbl-ic .icon-svg { width: 1rem; height: 1rem; }
+    .toggle-pass .icon-svg { width: 1.1rem; height: 1.1rem; }
+    .reset-hero-ic { display: flex; justify-content: center; margin-bottom: 0.5rem; color: var(--secondary); }
+    .reset-hero-ic .icon-svg { width: 2.5rem; height: 2.5rem; }
+    .back-login-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
+    .back-login-btn .icon-svg { width: 1rem; height: 1rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+      </div>
+      <div class="nav-actions">
+        <a href="register.html" class="btn btn-primary btn-sm">إنشاء حساب</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="56" height="56" rx="16" fill="#2563EB"/>
+          <path d="M10 34L15 22H41L46 34H10Z" fill="white" opacity="0.9"/>
+          <circle cx="18" cy="37" r="4" fill="#22C55E"/>
+          <circle cx="38" cy="37" r="4" fill="#22C55E"/>
+        </svg>
+        <h1>توصيلة</h1>
+        <p>سجّل دخولك للمتابعة</p>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="example@email.com" dir="ltr" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> كلمة المرور</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" dir="ltr" autocomplete="current-password" />
+            <button class="toggle-pass" type="button" onclick="togglePassword('loginPassword', this)" aria-label="إظهار كلمة المرور"></button>
+          </div>
+          <a href="#" class="forgot-link" id="forgotLink">نسيت كلمة المرور؟</a>
+        </div>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;margin-bottom:1.25rem;cursor:pointer;">
+          <input type="checkbox" id="rememberMe" style="accent-color:var(--secondary);width:16px;height:16px;" />
+          تذكّرني
+        </label>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" id="loginBtn" onclick="handleLogin()">
+          تسجيل الدخول
+        </button>
+        <div class="auth-footer">
+          ليس لديك حساب؟ <a href="register.html">سجّل الآن</a>
+        </div>
+        <div style="text-align:center;margin-top:.65rem;">
+          <a href="admin.html" style="font-size:.82rem;color:var(--text-muted);">دخول لوحة الإدارة</a>
+        </div>
+      </div>
+
+      <!-- Reset Password Form -->
+      <div id="resetForm" class="reset-form">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+          <div class="reset-hero-ic" aria-hidden="true"></div>
+          <h3 style="font-size:1.1rem;">إعادة تعيين كلمة المرور</h3>
+          <p style="font-size:.85rem;color:var(--text-secondary);margin-top:.25rem;">سنرسل لك رابط إعادة التعيين على بريدك الإلكتروني</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> البريد الإلكتروني</label>
+          <input type="email" id="resetEmail" class="form-control" placeholder="example@email.com" dir="ltr" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleReset()">
+          إرسال رابط الاسترداد
+        </button>
+        <button type="button" class="btn btn-ghost back-login-btn" style="width:100%;justify-content:center;margin-top:.5rem;" onclick="showLogin()">
+          <span class="back-ic" aria-hidden="true"></span> العودة لتسجيل الدخول
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module">
+    import { login, resetPassword, observeAuth } from './auth.js';
+    import { icons } from './icons.js';
+
+    const loginMailIc = document.querySelector('#loginForm .form-group:nth-of-type(1) .lbl-ic');
+    const loginKeyIc = document.querySelector('#loginForm .form-group:nth-of-type(2) .lbl-ic');
+    if (loginMailIc) loginMailIc.innerHTML = icons.mail;
+    if (loginKeyIc) loginKeyIc.innerHTML = icons.key;
+    const resetMailIc = document.querySelector('#resetForm .form-label .lbl-ic');
+    if (resetMailIc) resetMailIc.innerHTML = icons.mail;
+    document.querySelector('.reset-hero-ic').innerHTML = icons.inbox;
+    document.querySelector('.back-ic').innerHTML = icons.arrowRight;
+    document.querySelectorAll('.toggle-pass').forEach((btn) => {
+      btn.innerHTML = icons.eye;
+    });
+
+    // Redirect if already logged in
+    observeAuth((user) => {
+      if (user) {
+        const redirect = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
+        window.location.href = redirect;
+      }
+    });
+
+    // Navbar scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Toggle password visibility
+    window.togglePassword = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.innerHTML = input.type === 'password' ? icons.eye : icons.lock;
+    };
+
+    // Login
+    window.handleLogin = async function() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return;
+      const btn = document.getElementById('loginBtn');
+      btn.innerHTML = 'جاري تسجيل الدخول... <span class="loading-spinner"></span>';
+      btn.disabled = true;
+      const result = await login({ email, password });
+      if (!result.success) {
+        btn.innerHTML = 'تسجيل الدخول';
+        btn.disabled = false;
+      }
+    };
+
+    // Enter key support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (!document.getElementById('resetForm').classList.contains('active')) {
+          handleLogin();
+        } else {
+          handleReset();
+        }
+      }
+    });
+
+    // Forgot password
+    document.getElementById('forgotLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('resetForm').classList.add('active');
+    });
+
+    window.showLogin = function() {
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('resetForm').classList.remove('active');
+    };
+
+    // Reset password
+    window.handleReset = async function() {
+      const email = document.getElementById('resetEmail').value.trim();
+      if (!email) return;
+      await resetPassword(email);
+    };
+  </script>
+</body>
+</html>

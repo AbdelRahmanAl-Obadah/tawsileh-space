@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء حساب | توصيلة</title>
+  <meta name="description" content="انضم إلى منصة توصيلة وشارك مشوارك اليومي في إربد" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: calc(var(--nav-h) + 2rem) 1rem 3rem;
+    }
+    .auth-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-logo { text-align: center; margin-bottom: 2rem; }
+    .auth-logo svg { width: 56px; height: 56px; margin: 0 auto 0.75rem; display: block; }
+    .auth-logo h1 { font-size: 1.75rem; color: var(--secondary); }
+    .auth-logo p { color: var(--text-secondary); font-size: 0.9rem; }
+    .role-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .role-option {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .role-option:hover { border-color: var(--secondary); background: rgba(37,99,235,0.04); }
+    .role-option.selected { border-color: var(--secondary); background: rgba(37,99,235,0.06); }
+    .role-option input { display: none; }
+    .role-icon { display: flex; justify-content: center; margin-bottom: 0.3rem; color: var(--secondary); }
+    .role-icon .icon-svg { width: 2rem; height: 2rem; }
+    .role-title { font-weight: 700; font-size: 0.9rem; }
+    .role-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .gender-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .gender-option {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.825rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+    .gender-option:hover { border-color: var(--secondary); }
+    .gender-option.selected { border-color: var(--secondary); background: rgba(37,99,235,0.06); color: var(--secondary); }
+    .gender-option input { display: none; }
+    .password-wrap { position: relative; }
+    .toggle-pass {
+      position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 0.25rem;
+    }
+    .toggle-pass .icon-svg { width: 1.1rem; height: 1.1rem; }
+    .form-label { display: flex; align-items: center; gap: 0.35rem; }
+    .lbl-ic { display: inline-flex; color: var(--text-muted); }
+    .lbl-ic .icon-svg { width: 1rem; height: 1rem; }
+    .password-wrap .form-control { padding-left: 2.5rem; }
+    .strength-bar { height: 4px; border-radius: 99px; background: var(--border); margin-top: 0.4rem; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 99px; transition: all 0.3s; width: 0; }
+    .auth-footer { text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-secondary); }
+    .auth-footer a { color: var(--secondary); font-weight: 600; }
+    .register-submit-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    .register-btn-ic { display: inline-flex; }
+    .register-btn-ic .icon-svg { width: 1.1rem; height: 1.1rem; }
+    .loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; margin-left: 0.5rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M6 22L10 14H26L30 22H6Z" fill="white" opacity="0.9"/><circle cx="11" cy="24" r="2.5" fill="#22C55E"/><circle cx="25" cy="24" r="2.5" fill="#22C55E"/></svg>
+        توصيلة<span style="color:var(--accent)">.space</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="rides.html">الرحلات</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline btn-sm">تسجيل الدخول</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 56 56" fill="none"><rect width="56" height="56" rx="16" fill="#2563EB"/><path d="M10 34L15 22H41L46 34H10Z" fill="white" opacity="0.9"/><circle cx="18" cy="37" r="4" fill="#22C55E"/><circle cx="38" cy="37" r="4" fill="#22C55E"/></svg>
+        <h1>انضم لتوصيلة</h1>
+        <p>أنشئ حسابك مجاناً وابدأ بتوفير تكاليف التنقل</p>
+      </div>
+
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label class="form-label">أنا...</label>
+        <div class="role-picker">
+          <label class="role-option selected" id="rolePassenger">
+            <input type="radio" name="role" value="passenger" checked />
+            <span class="role-icon role-ic-pass" aria-hidden="true"></span>
+            <div class="role-title">راكب</div>
+            <div class="role-sub">أبحث عن رحلة</div>
+          </label>
+          <label class="role-option" id="roleDriver">
+            <input type="radio" name="role" value="driver" />
+            <span class="role-icon role-ic-driver" aria-hidden="true"></span>
+            <div class="role-title">سائق</div>
+            <div class="role-sub">أوفّر رحلات</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Name -->
+      <div class="form-group">
+        <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> الاسم الكامل</label>
+        <input type="text" id="regName" class="form-control" placeholder="محمد أحمد" autocomplete="name" />
+      </div>
+
+      <!-- Phone -->
+      <div class="form-group">
+        <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> رقم الهاتف</label>
+        <input type="tel" id="regPhone" class="form-control" placeholder="07xxxxxxxx" dir="ltr" autocomplete="tel" />
+        <div class="form-hint" id="phoneHint"></div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> البريد الإلكتروني</label>
+        <input type="email" id="regEmail" class="form-control" placeholder="example@email.com" dir="ltr" autocomplete="email" />
+      </div>
+
+      <!-- National ID -->
+      <div class="form-group">
+        <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> رقم الهوية الوطنية</label>
+        <input type="text" id="regNationalId" class="form-control" placeholder="10 أرقام" dir="ltr" inputmode="numeric" maxlength="10" />
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label"><span class="lbl-ic" aria-hidden="true"></span> كلمة المرور</label>
+        <div class="password-wrap">
+          <input type="password" id="regPassword" class="form-control" placeholder="8 أحرف على الأقل" dir="ltr" autocomplete="new-password" oninput="checkStrength(this.value)" />
+          <button class="toggle-pass" type="button" onclick="togglePassword('regPassword', this)" aria-label="إظهار كلمة المرور"></button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="form-hint" id="strengthHint"></div>
+      </div>
+
+      <!-- Gender -->
+      <div class="form-group">
+        <label class="form-label">الجنس</label>
+        <div class="gender-picker">
+          <label class="gender-option selected" id="genderMale">
+            <input type="radio" name="gender" value="male" checked />
+            ذكر
+          </label>
+          <label class="gender-option" id="genderFemale">
+            <input type="radio" name="gender" value="female" />
+            أنثى
+          </label>
+          <label class="gender-option" id="genderOther">
+            <input type="radio" name="gender" value="other" />
+            أفضّل عدم التحديد
+          </label>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <label style="display:flex;align-items:flex-start;gap:.5rem;font-size:.825rem;margin-bottom:1.25rem;cursor:pointer;line-height:1.5;">
+        <input type="checkbox" id="agreeTerms" style="accent-color:var(--secondary);width:16px;height:16px;margin-top:2px;flex-shrink:0;" />
+        أوافق على <a href="#" style="color:var(--secondary);">الشروط والأحكام</a> و<a href="#" style="color:var(--secondary);">سياسة الخصوصية</a>
+      </label>
+
+      <button type="button" class="btn btn-primary register-submit-btn" style="width:100%;justify-content:center;" id="registerBtn" onclick="handleRegister()">
+        <span class="register-btn-ic" aria-hidden="true"></span> إنشاء الحساب
+      </button>
+
+      <div class="auth-footer">
+        لديك حساب بالفعل؟ <a href="login.html">سجّل دخولك</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { register, observeAuth } from './auth.js';
+    import { validatePhone, validateEmail, validateNationalId, sanitizeText } from './helpers.js';
+    import { showToast } from './toast.js';
+    import { icons } from './icons.js';
+
+    document.querySelector('.role-ic-pass').innerHTML = icons.user;
+    document.querySelector('.role-ic-driver').innerHTML = icons.car;
+    const regLbls = document.querySelectorAll('.auth-card .form-group .form-label .lbl-ic');
+    const lblOrder = [icons.user, icons.phone, icons.mail, icons.key, icons.key];
+    regLbls.forEach((el, i) => { if (lblOrder[i]) el.innerHTML = lblOrder[i]; });
+    document.querySelector('.register-btn-ic').innerHTML = icons.zap;
+    document.querySelector('.toggle-pass').innerHTML = icons.eye;
+
+    observeAuth((user) => {
+      if (user) window.location.href = 'index.html';
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Role picker
+    document.querySelectorAll('.role-option').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.role-option').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+      });
+    });
+
+    // Gender picker
+    document.querySelectorAll('.gender-option').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.gender-option').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+      });
+    });
+
+    // Password toggle
+    window.togglePassword = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.innerHTML = input.type === 'password' ? icons.eye : icons.lock;
+    };
+
+    // Password strength
+    window.checkStrength = function(val) {
+      const fill = document.getElementById('strengthFill');
+      const hint = document.getElementById('strengthHint');
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ['', '#EF4444', '#F59E0B', '#F59E0B', '#22C55E', '#16A34A'];
+      const labels = ['', 'ضعيفة جداً', 'ضعيفة', 'متوسطة', 'قوية', 'قوية جداً'];
+      fill.style.width = (score * 20) + '%';
+      fill.style.background = colors[score] || '#EF4444';
+      hint.textContent = val ? labels[score] : '';
+      hint.style.color = colors[score];
+    };
+
+    // Register
+    window.handleRegister = async function() {
+      const name = sanitizeText(document.getElementById('regName').value, 80);
+      const phone = document.getElementById('regPhone').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const nationalId = document.getElementById('regNationalId').value.trim().replace(/\D/g, '');
+      const password = document.getElementById('regPassword').value;
+      const role = document.querySelector('input[name="role"]:checked').value;
+      const gender = document.querySelector('input[name="gender"]:checked').value;
+      const agree = document.getElementById('agreeTerms').checked;
+
+      if (!name) { showToast('أدخل اسمك الكامل', 'error'); return; }
+      if (!validatePhone(phone)) { showToast('رقم الهاتف غير صالح (07xxxxxxxx)', 'error'); return; }
+      if (!validateEmail(email)) { showToast('البريد الإلكتروني غير صالح', 'error'); return; }
+      if (!validateNationalId(nationalId)) { showToast('رقم الهوية يجب أن يكون 10 أرقام', 'error'); return; }
+      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+        showToast('كلمة المرور يجب أن تكون 8 أحرف وتحتوي حروفاً وأرقاماً', 'error');
+        return;
+      }
+      if (!agree) { showToast('يجب الموافقة على الشروط والأحكام', 'error'); return; }
+
+      const btn = document.getElementById('registerBtn');
+      btn.innerHTML = 'جاري إنشاء الحساب... <span class="loading-spinner"></span>';
+      btn.disabled = true;
+
+      const result = await register({ name, phone, email, password, gender, role, nationalId });
+      if (result.success) {
+        window.location.href = 'index.html';
+      } else {
+        btn.innerHTML = `<span class="register-btn-ic" aria-hidden="true">${icons.zap}</span> إنشاء الحساب`;
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
